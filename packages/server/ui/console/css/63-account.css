@@ -1,0 +1,20 @@
+/* Account and API keys. */
+#acct-password .acctwho,#acct-keys .keyhint{margin:0 0 14px}
+#acct-password .acctwho{margin-bottom:12px}
+#acct-password h3{margin:14px 0 3px}
+#acct-password h3.accth{margin-top:18px}
+.acctrow,.keyrow{margin-top:8px}
+label.acctreveal{margin-top:5px;font-size:13px;color:var(--dim)}
+#idlemins{max-width:110px}
+.acctidle .lunit{margin:0}
+.acctout{margin:20px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.ssorow{margin:0 0 8px}
+.ssoname{font-weight:600;min-width:6rem}
+#keymsg:empty{display:none}
+#keymsg{margin:10px 0 0}
+.keytable{margin-top:9px}
+.keytable td.acts{white-space:nowrap;text-align:end}
+@media (max-width:600px){
+  .acctrow>input{flex:0 1 auto}
+  .keytable td.acts{text-align:start}
+}

@@ -1,0 +1,5 @@
+/* Preview frame: fills the window below the top bar so the page
+   does not scroll: 100svh less the header, main padding and the card's frame. */
+#demo-frame{display:block;width:1px;min-width:100%;height:max(240px,calc(100svh - 188px));border:1px solid var(--line);border-radius:10px;background:#fff}
+@supports not (height:100svh){#demo-frame{height:max(240px,calc(100vh - 188px))}}
+@media (max-width:600px){#demo-frame{height:max(240px,calc(100svh - 150px))}}

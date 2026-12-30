@@ -1,0 +1,84 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    entrypoint:
+      - sh
+      - -c
+      - |
+        set -eu
+        if [ -s "$$PGDATA/PG_VERSION" ]; then
+          bash -c '. docker-entrypoint.sh && docker_create_db_directories'
+          printf 'local all all trust\n' > /tmp/er-hba.conf
+          chmod 644 /tmp/er-hba.conf
+          rm -rf /tmp/er-sock && mkdir -m 700 /tmp/er-sock && chown postgres /tmp/er-sock
+          if gosu postgres pg_ctl -D "$$PGDATA" -w -t 120 -o "-c listen_addresses='' -c unix_socket_directories=/tmp/er-sock -c hba_file=/tmp/er-hba.conf -c log_min_error_statement=panic" start > /dev/null; then
+            gosu postgres psql -X -q -v ON_ERROR_STOP=1 -h /tmp/er-sock -U "$$POSTGRES_USER" -d postgres <<'SQL' || true
+        \getenv role POSTGRES_USER
+        \getenv pw POSTGRES_PASSWORD
+        ALTER ROLE :"role" PASSWORD :'pw';
+        SQL
+            gosu postgres pg_ctl -D "$$PGDATA" -w -m fast stop > /dev/null
+          fi
+          rm -rf /tmp/er-hba.conf /tmp/er-sock
+        fi
+        exec docker-entrypoint.sh postgres
+    environment:
+      POSTGRES_USER: everyreply
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-everyreply}
+      POSTGRES_DB: everyreply
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "everyreply", "-d", "everyreply"]
+      interval: 5s
+      retries: 10
+      start_period: 30s
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PROCESS_SUPERVISED: "1"
+      DATABASE_URL: postgres://everyreply@db:5432/everyreply
+      PGPASSWORD: ${DB_PASSWORD:-everyreply}
+      PORT: "8080"
+      ENV_FILE: /config/.env
+      SETUP_TOKEN_TTL_MS: ${SETUP_TOKEN_TTL_MS:-3600000}
+      PUBLIC_URL: ${PUBLIC_URL:-}
+      PUBLIC_URL_LOCKED: ${PUBLIC_URL_LOCKED:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-}
+      IDLE_TIMEOUT_MS: ${IDLE_TIMEOUT_MS:-}
+      IDLE_WARN_MS: ${IDLE_WARN_MS:-}
+      SSO_GOOGLE_CLIENT_ID: ${SSO_GOOGLE_CLIENT_ID:-}
+      SSO_GOOGLE_CLIENT_SECRET: ${SSO_GOOGLE_CLIENT_SECRET:-}
+      SSO_MICROSOFT_CLIENT_ID: ${SSO_MICROSOFT_CLIENT_ID:-}
+      SSO_MICROSOFT_CLIENT_SECRET: ${SSO_MICROSOFT_CLIENT_SECRET:-}
+      SSO_MICROSOFT_TENANT: ${SSO_MICROSOFT_TENANT:-}
+      SSO_MICROSOFT_DISCOVERY: ${SSO_MICROSOFT_DISCOVERY:-}
+      LLM_PROVIDER: ${LLM_PROVIDER:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      CF_ACCOUNT_ID: ${CF_ACCOUNT_ID:-}
+      CF_API_TOKEN: ${CF_API_TOKEN:-}
+      LLM_FALLBACK_PROVIDER: ${LLM_FALLBACK_PROVIDER:-}
+      LLM_FALLBACK_MODEL: ${LLM_FALLBACK_MODEL:-}
+      LLM_FALLBACK_API_KEY: ${LLM_FALLBACK_API_KEY:-}
+      LLM_FALLBACK_BASE_URL: ${LLM_FALLBACK_BASE_URL:-}
+      LLM_FALLBACK_CF_ACCOUNT_ID: ${LLM_FALLBACK_CF_ACCOUNT_ID:-}
+    volumes:
+      - appdata:/data
+      - type: bind
+        source: ./.env
+        target: /config/.env
+        bind:
+          create_host_path: false
+volumes:
+  pgdata:
+  appdata:

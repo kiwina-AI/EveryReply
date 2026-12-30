@@ -1,0 +1,26 @@
+{
+  "name": "everyreply",
+  "version": "1.0.169",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env packages/server/src/main.js",
+    "test": "node scripts/run-tests.js",
+    "reset-admin": "node --env-file-if-exists=.env packages/server/bin/reset-admin.js"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "fast-check": "3.23.2",
+    "pixelmatch": "7.2.0",
+    "playwright": "1.65.1",
+    "pngjs": "7.0.0",
+    "typescript": "5.9.3"
+  }
+}

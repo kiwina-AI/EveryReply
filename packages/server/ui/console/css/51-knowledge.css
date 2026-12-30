@@ -1,0 +1,22 @@
+/* Knowledge base and its document preview dialog (#prevdlg). */
+#pane-knowledge h2{margin:0 0 4px}
+#pane-knowledge .row{flex-wrap:nowrap}
+#pane-knowledge input[type=file]{min-width:0;width:316px;max-width:100%;padding:9px 11px}
+#pane-knowledge td.acts>*{margin-inline-end:4px}
+#prevdlg{border:1px solid var(--line);border-radius:12px;padding:0;max-width:960px;width:96vw}
+.previn{padding:16px 18px;display:flex;flex-direction:column;gap:10px;max-height:88vh}
+.previn .row{flex-wrap:nowrap}
+.previn h2{flex:1;min-width:0;margin:0;overflow-wrap:anywhere}
+.previn .hint{margin:0}
+#prevframe{width:1px;min-width:100%;height:70vh;border:1px solid var(--line);border-radius:8px;background:#fff}
+#prevbody{white-space:pre-wrap;word-break:break-all;max-height:70vh;overflow:auto;margin:0;background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+@media (max-width:600px){
+  #pane-knowledge .row{flex-wrap:wrap}
+  #pane-knowledge input[type=file]{width:100%}
+  #docmsg{flex-grow:0}
+  #docs td.empty{padding:9px 8px;text-align:center}
+  #pane-knowledge td.acts>*{flex:1 1 auto;margin:0;text-align:center}
+  .previn .row{flex-wrap:wrap}
+  .previn h2{min-width:auto;overflow-wrap:normal}
+  #prevdlg{max-width:96vw}
+}

@@ -1,0 +1,11 @@
+/* Try drawer turns. */
+#answer{display:flex;flex-direction:column;gap:14px}
+#answer #trycue{margin:0 0 14px}
+.turn{display:flex;flex-direction:column;gap:6px}
+.turn .q{align-self:flex-end;max-width:82%;padding:8px 12px;border-radius:12px;border-end-end-radius:4px;background:var(--accent);color:var(--on-accent);font-size:14px}
+.turn .a{align-self:flex-start;max-width:88%;padding:8px 12px;border-radius:12px;border-end-start-radius:4px;background:var(--soft);border:1px solid var(--line);font-size:14px;white-space:pre-wrap}
+.turn .a a{color:var(--accent)}
+.turn .a.thinking{color:var(--dim)}
+.tmeta{font-size:11px;color:var(--dim)}
+#trydlg .dhead{border-bottom-color:var(--line-soft)}
+#trydlg .dhead .hint{line-height:1.45}

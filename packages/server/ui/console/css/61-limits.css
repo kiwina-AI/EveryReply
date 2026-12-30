@@ -1,0 +1,54 @@
+/* Limits and the shared card header of Limits. */
+#limitscard{display:flex;flex-direction:column;gap:22px}
+.lhead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.lhl{display:flex;gap:16px;align-items:flex-start;min-width:0}
+.lhl:only-child{grid-column:1/-1}
+.licon{width:52px;height:52px;border-radius:13px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.ltext{min-width:0}
+.ltext h2{font-size:15px;margin:0 0 4px}
+.ltext .hint{margin:0}
+.lnote{display:flex;gap:10px;align-items:flex-start;border-radius:10px;padding:12px 14px;background:var(--accent-soft);border:1px solid var(--accent-line);
+  color:var(--accent);min-width:0}
+.lnote svg{flex:none;margin-top:3px}
+.lnote>div{display:flex;flex-direction:column;min-width:0}
+.lnote b{color:var(--accent);font-size:14px;margin-bottom:2px}
+.lnote span{color:var(--dim);font-size:13.5px;line-height:1.5}
+.lbody{margin-top:19px}
+.lfield{font-size:15px;font-weight:400;gap:0}
+.lvisitor{max-width:320px}
+.lfield>span:first-child{margin-bottom:0}
+.lfield .row{flex-wrap:nowrap}
+.lfield .row>*{min-width:0}
+.lunit{margin:0 0 0 0;font-size:13px}
+.lbody .hint.bad{margin:0}
+.lbody .hint.bad:empty{display:none}
+.lchoice{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(272px,100%),1fr));gap:14px;margin-top:18px}
+.lopt{display:flex;gap:12px;padding:16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-align:start;
+  align-items:flex-start;font-size:15px}
+.lopt:hover{border-color:var(--field)}
+.lopt .r{width:20px;height:20px;border-radius:50%;border:2px solid var(--field);display:grid;place-items:center;flex:none;margin-top:1px}
+.lopt .r i{width:10px;height:10px;border-radius:50%;background:transparent}
+.lbody2{display:flex;flex-direction:column;min-width:0}
+.lbody2>b{font-size:15px;line-height:1.55}
+.lbody2>.hint{margin:0;font-size:13px;line-height:1.8}
+.lopt .why{display:flex;gap:6px;align-items:flex-start;margin-top:8px}
+.lopt .why svg{flex:none;margin-top:3px;color:var(--dim)}
+.lopt .why .hint{margin:0;font-size:13px}
+.lopt.sel{border-color:var(--good);background:var(--good-bg)}
+.lopt.sel b{color:var(--good)}
+.lopt.sel .r{border-color:var(--good)}
+.lopt.sel .r i{background:var(--good)}
+.lopt.amber.sel{border-color:var(--warn-line);background:var(--warn-bg)}
+.lopt.amber.sel b{color:var(--warn)}
+.lopt.amber.sel .r{border-color:var(--warn-dot)}
+.lopt.amber.sel .r i{background:var(--warn-dot)}
+.lopt[disabled]{opacity:.6;background:var(--soft2)}
+.lopt[disabled]:hover{border-color:var(--line)}
+#limitscard .hint.bad:empty{display:none}
+.lfoot{margin:0;font-size:13px;color:var(--faint);text-align:end}
+@media (max-width:600px){
+  .lhead{grid-template-columns:minmax(0,1fr);gap:16px}
+  #lim-amount{width:104px;flex:none}
+  .lfield .row>select{flex:1 1 auto}
+  .lvisitor{max-width:none}
+}

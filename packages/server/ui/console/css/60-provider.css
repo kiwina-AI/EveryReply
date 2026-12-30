@@ -1,0 +1,94 @@
+/* AI provider. */
+#providercard{display:flex;flex-direction:column;gap:18px}
+#providercard>form{display:flex;flex-direction:column;gap:18px}
+.ovgrid.pair{gap:20px;align-items:stretch}
+.ovgrid.pair>.card{flex:1 1 300px;min-width:0;display:flex;flex-direction:column}
+.pcard .kicker{font-weight:700}
+.pname{font-size:17px;font-weight:700;margin-top:8px;line-height:1.55}
+.pstate{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--good);margin-top:10px}
+.pstate::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.pstate.warn{color:var(--warn)}
+.pstate.warn::before{background:var(--warn-dot)}
+.pstate.bad{color:var(--bad)}
+.pcard .hint{margin:12px 0 0}
+.lpsec{padding:26px 24px}
+.lpsechead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:20px}
+.lpsechead>div:first-child{min-width:0}
+.lpsechead h2{font-size:17px;margin:0;line-height:1.55}
+.lpsechead .hint{margin:6px 0 0}
+.lptag{padding:3px 10px;border-radius:999px;background:#fff7f7;border:1px solid #edc5c8;color:#a6323b;font-size:12.5px;font-weight:700}
+.lpgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 22px}
+.lpfield{display:flex;flex-direction:column;min-width:0}
+.lpfield.full,.lpnote.full{grid-column:1/-1}
+.lpfield>label{font-size:13px;font-weight:700;color:#1a2948;margin-bottom:8px}
+.lpreq{color:#be3c3c}
+.lpfield input,.lpfield select{min-height:45px;border-radius:9px;padding:10px 13px;border:1px solid #cfd7e5;color:#1a2b4c;width:100%}
+.lpfield select{padding-inline-start:13px}
+.lpfield.invalid input,.lpfield.invalid select{border-color:#be3c3c}
+.lphelp{font-size:12px;color:#697791;margin-top:7px;line-height:1.5}
+.lperr{font-size:12px;color:#be3c3c;margin-top:6px}
+.lpkey{position:relative}
+.lpkey input{padding-inline-end:76px}
+.lpkey button{position:absolute;inset-block:5px;inset-inline-end:5px;min-height:35px;padding:0 12px;border-radius:6px;background:#f2f5f9;color:#33517e;
+  font-size:13px;font-weight:700}
+.lpnote{border:1px solid #e5eaf1;background:#fafbfe;border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.5;color:#596887}
+.lpnote svg{vertical-align:-2px;margin-inline-end:4px;color:#596887}
+.lpnote strong{color:#374a6e}
+.lplink{padding:0;border:0;background:none;color:#0a64ca;font-weight:700;font-size:13px}
+.lpopt{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.lpopt label{font-size:14px;font-weight:700;color:#253756}
+#lp-btogglelbl{font-size:14px;font-weight:700;color:#53617c}
+.lpswitch{position:relative;width:44px;height:24px;padding:0;border-radius:20px;background:#aeb9c9}
+.lpswitch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .18s}
+.lpswitch.on{background:#3a8b26}
+.lpswitch.on::after{transform:translateX(20px)}
+.lpoff{border:1px dashed #d1d9e7;background:#fafbfe;border-radius:10px;padding:25px;color:#5c698a;font-size:13px;display:flex;flex-direction:column;gap:4px}
+.lpoff strong{color:#233252;font-size:14.5px}
+.ratecard h2{margin:0 0 4px}
+.ratecard table{font-size:14px}
+.ratecard td{padding:9px 8px}
+.ratecard td.mono{font-size:13px}
+#price-pubmsg:empty{display:none}
+.ratecard .flabel{font-size:15px;font-weight:400;margin:8px 0 0}
+.ratecard .ratehint{margin:0 0 8px}
+#pricerow label{margin:0;font-size:13px}
+#price-in,#price-out{width:105px}
+#price-cur{width:97px}
+#price-msg:empty{display:none}
+.lperrors{background:#fff4f4;border:1px solid #eec1c1;color:#982929;border-radius:10px;padding:12px 14px;font-size:13.5px}
+.lprestart{display:flex;gap:13px;align-items:flex-start;padding:17px 18px;border-radius:12px;background:#fff8e9;border:1px solid #f0d498;
+  border-inline-start:4px solid #de9c20;color:#3d3440}
+.lprsym{width:34px;height:34px;border-radius:50%;background:#fff0cd;color:#9c6408;display:grid;place-items:center;flex:none}
+.lprcopy{flex:1;min-width:0}
+.lprcopy strong{color:#744908;font-size:15px}
+.lprcopy>div{color:#765d37;font-size:13px;line-height:1.5;margin-top:3px}
+#lp-restartbtn{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid #e8c884;color:#765015;font-weight:650}
+#lp-footer{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 18px;border-radius:10px;
+  background:rgba(255,255,255,.97);border:1px solid var(--line)}
+.lpsaveleft{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:#526181;min-width:0}
+.lpsaveleft>span:first-child{display:grid;place-items:center;flex:none}
+.lpsaveacts{display:flex;gap:10px}
+#lp-discard,#lp-save{font-weight:650;padding:9px 17px}
+#lp-discard{background:#fff;border:1px solid #d2dbea;color:#1c3058}
+#lp-discard:disabled,#lp-save:disabled{opacity:.45;cursor:not-allowed}
+@media (max-width:600px){
+  .lpsec{padding:14px}
+  .lprestart{padding-bottom:17.5px}
+  .lprestart{flex-wrap:wrap}
+  .lprcopy{flex:1 1 calc(100% - 47px)}
+  #lp-restartbtn{flex:1 1 100%;justify-content:center}
+  .ovgrid.pair{gap:14px}
+  .lpgrid{grid-template-columns:minmax(0,1fr)}
+  .lpsechead{flex-direction:column;gap:15px}
+  #lp-footer{position:static;padding:12px 15px}
+  .lpsaveleft{font-size:11px}
+  #lp-discard,#lp-save{padding:9px 12px;white-space:nowrap}
+  .ratecard td.pprov,.ratecard td.pmodel{display:none}
+  .ratecard td{padding:2px 0}
+  .ratecard td.prole{font-weight:700;margin-bottom:4px}
+  .ratecard td[data-l]::before{margin-bottom:2px}
+  .ratecard td.prole::before{content:none}
+  #pricerow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:center}
+  #price-in,#price-out,#price-cur{width:100%}
+  #price-msg:empty{display:block;margin:0}
+}

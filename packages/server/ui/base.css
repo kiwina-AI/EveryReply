@@ -1,0 +1,22 @@
+/* The base stylesheet for every page the server renders.
+   Each global guarantee is stated once here, with !important, and no page
+   restates it per element. */
+:root{
+  --bg:#F7F8FB;--card:#FFFFFF;--line:#E4E6EE;--line-soft:#EEF0F5;
+  --ink:#0A0F2C;--dim:#5B6180;--faint:#6B7189;--soft:#F1F2F6;--soft2:#fafbfd;
+  --field:#D6D9E4;--accent:#0066D6;--accent-hover:#0055B8;--on-accent:#ffffff;
+  --head:#0A0F2C;--on-head:#EDEFF6;
+  --nav:#0A0F2C;--nav-ink:#B7BCD6;--nav-on:#ffffff;--nav-dim:#7A80A0;
+  --nav-mark:#9BE22F;--nav-hover:rgba(255,255,255,.06);--nav-active:rgba(255,255,255,.1);
+  --good:#2E6A0C;--good-bg:#F1FBE4;--good-line:#DDF2C4;
+  --bad:#A32E22;--bad-bg:#fdeeec;
+  --warn:#8A5200;--warn-bg:#FFF1D6;--warn-line:#F2C66D;--warn-dot:#E59A12;
+  --hold:#6A5A00;--hold-bg:#FDF8D3;--hold-line:#E6D98C;--hold-dot:#C9A400;
+  --accent-soft:#EAF2FD;--accent-line:#CFE0F8;
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+@media (max-width:600px){
+  input,textarea,select,button{font-size:16px}
+  input,textarea,select{font-size:16px!important}
+}

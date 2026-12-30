@@ -1,0 +1,39 @@
+/* Opening hours. */
+.hoursintro{margin:0 0 10px}
+.hoursmode{margin:0 0 9px;gap:8px}
+.hoursmode .pick{gap:6px}
+#pane-hours .pick input{margin:0}
+.hoursintro{margin-bottom:14px!important}
+#hourstable{font-size:13px;max-width:440px}
+#hourstable td{padding:5px 8px;border:0;vertical-align:top}
+#hourstable td.dcell{width:150px;padding-inline-start:8px;padding-top:6px}
+#hourstable tr.off td{opacity:.45}
+#hourstable .dcell .pick{color:var(--ink)}
+#hourstable td.hint{font-size:13px;color:var(--dim)}
+#hourstable select{padding:5px 7px;font-size:13px}
+.shrt{display:none}
+#hoursmsg{margin:8px 0 0}
+#hoursmsg:empty{display:none}
+.tzrow{margin-top:11px}
+.tzrow .hint{margin:0}
+#tz{max-width:300px;min-width:0;flex:0 1 auto}
+#pane-hours h3{margin:17px 0 3px;line-height:1.6}
+#pane-hours .closedhead{margin-top:17px}
+#pane-hours h3+.row{padding-top:1px}
+#capturehint{margin:5px 0 0}
+#closedmsg{min-height:56px}
+#closedsaved:empty{display:none}
+@media (max-width:600px){
+  #hourstable,#hourstable tbody{display:block}
+  #hourstable tr{display:flex;flex-wrap:nowrap;align-items:center;border:0;padding:0;margin:0;background:none}
+  #hourstable td{padding:3px 0 5px}
+  #hourstable td:nth-child(2){display:none}
+  #hourstable td.dcell{flex:1 1 auto;min-width:0;width:auto;padding:4px 0 6px}
+  #hourstable td:not(.dcell){flex:none}
+  #hourstable td:nth-child(4){padding:0 6px;margin:0}
+  .lng{display:none}
+  .shrt{display:inline}
+  .tzrow{margin-top:7px}
+  #pane-hours .closedhead{margin-top:16px}
+  #pane-hours .closedhead+.hint{padding:1px 0}
+}

@@ -1,0 +1,10 @@
+{
+  "name": "@everyreply/core",
+  "version": "1.0.169",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "dependencies": {
+    "parse5": "8.1.1"
+  }
+}

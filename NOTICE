@@ -1,0 +1,13 @@
+EveryReply
+Copyright 2026 CYOPS LTD
+
+This product includes software developed by third parties:
+
+- lit-html (BSD-3-Clause), https://github.com/lit/lit
+- PDF.js, pdfjs-dist (Apache-2.0), https://github.com/mozilla/pdf.js
+- Coloris, @melloware/coloris (MIT), https://github.com/melloware/coloris
+- pell (MIT), https://github.com/jaredreich/pell
+- Turndown (MIT), https://github.com/mixmark-io/turndown
+- Lucide icons, lucide-static (ISC), https://github.com/lucide-icons/lucide
+
+The Cloudflare logo is a trademark of Cloudflare, Inc., shown to name Cloudflare Turnstile (https://www.cloudflare.com/press-kit/).

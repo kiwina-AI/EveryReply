@@ -1,0 +1,17 @@
+node_modules
+packages/*/node_modules
+**/node_modules
+data
+.env
+.git
+scripts
+*.log
+**/*.log
+tools
+platform
+.wrangler
+**/.wrangler
+packages/*/test
+packages/*/.*
+test-results
+COMMIT
