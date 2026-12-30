@@ -35,7 +35,7 @@ services:
       retries: 10
       start_period: 30s
   app:
-    image: ghcr.io/kiwina-ai/everyreply:1.0.170
+    image: ghcr.io/kiwina-ai/everyreply:1.0.171
     restart: unless-stopped
     ports:
       - "8080:8080"
