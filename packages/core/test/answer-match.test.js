@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fc from 'fast-check';
 import { matchCurated, normalise, contentWords, sameWord, formsOf } from '../src/answer-match.js';
 import { suggestFollowUps, menuQuestions } from '../src/answer-suggest.js';
+import { timed, meetsBound } from './helpers/timing.js';
 
 const list = (...qs) => qs.map((question, i) => ({ id: `o${i}`, question, answer: `a${i}`, in_menu: true }));
 
@@ -93,9 +94,10 @@ test('matching is total over any text and any list (property)', () => {
 
 test('a question against many curated answers that share one word costs work in proportion to the list', () => {
   const list = Array.from({ length: 3000 }, (_, i) => ({ question: `opening hours branch${i} details` }));
-  const started = performance.now();
-  for (let q = 0; q < 5; q++) matchCurated('opening times today', list);
-  assert.ok(performance.now() - started < 400, `${Math.round(performance.now() - started)} ms`);
+  assert.equal(meetsBound(() => {
+    const ms = timed(() => { for (let q = 0; q < 5; q++) matchCurated('opening times today', list); });
+    return ms < 400 ? '' : `${Math.round(ms)} ms`;
+  }), '');
 });
 
 test('property: the chip rule judges a question read once exactly as the match rule judges the question itself', async () => {

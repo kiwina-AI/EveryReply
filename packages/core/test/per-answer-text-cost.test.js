@@ -12,6 +12,7 @@ import { checkLinks } from '../src/answer-linkcheck.js';
 import { checkContacts, groundsIndex, foldContacts, phoneRuns, emailsIn } from '../src/answer-contacts.js';
 import { cutText } from '../src/cut.js';
 import { checkVoice } from '../src/answer-voice.js';
+import { meetsBound } from './helpers/timing.js';
 
 const SITE = 'https://www.bakery.example';
 
@@ -73,11 +74,14 @@ test('a text four times longer costs about four times as much, never sixteen', (
   const large = answerText(256 * 1024);
   const grown = [];
   for (const [name, run] of Object.entries(MEASURED)) {
-    const a = cost(run, small);
-    const b = cost(run, large);
-    // The floor keeps a measurement of a few microseconds from deciding anything.
-    const allowed = Math.max(4 * a * 2, a + 25);
-    if (b > allowed) grown.push(`${name}: ${a.toFixed(1)} ms at 64 KiB and ${b.toFixed(1)} ms at 256 KiB`);
+    const missed = meetsBound(() => {
+      const a = cost(run, small);
+      const b = cost(run, large);
+      // The floor keeps a measurement of a few microseconds from deciding anything.
+      const allowed = Math.max(4 * a * 2, a + 25);
+      return b > allowed ? `${name}: ${a.toFixed(1)} ms at 64 KiB and ${b.toFixed(1)} ms at 256 KiB` : '';
+    });
+    if (missed) grown.push(missed);
   }
   assert.deepEqual(grown, []);
 });

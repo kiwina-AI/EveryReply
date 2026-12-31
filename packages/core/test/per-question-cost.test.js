@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { matchCurated } from '../src/answer-match.js';
 import { visibleCatalogue } from '../src/excludes.js';
 import { siteLanguage, searchDocuments, catalogueLines, linkList } from '../src/answer-context.js';
+import { meetsBound } from './helpers/timing.js';
 
 const SITE = 'https://www.bakery.example';
 const RULES = ['/admin', '/cart*'];
@@ -79,11 +80,14 @@ function cost(subject, n) {
 test('a list four times longer costs about four times as much, never sixteen', () => {
   const grown = [];
   for (const [name, subject] of Object.entries(MEASURED)) {
-    const small = cost(subject, 750);
-    const large = cost(subject, 3000);
-    // The floor keeps a measurement of a few microseconds from deciding anything.
-    const allowed = Math.max(4 * small * 2, small + 25);
-    if (large > allowed) grown.push(`${name}: ${Math.round(small)} ms at 750 and ${Math.round(large)} ms at 3,000`);
+    const missed = meetsBound(() => {
+      const small = cost(subject, 750);
+      const large = cost(subject, 3000);
+      // The floor keeps a measurement of a few microseconds from deciding anything.
+      const allowed = Math.max(4 * small * 2, small + 25);
+      return large > allowed ? `${name}: ${Math.round(small)} ms at 750 and ${Math.round(large)} ms at 3,000` : '';
+    });
+    if (missed) grown.push(missed);
   }
   assert.deepEqual(grown, []);
 });

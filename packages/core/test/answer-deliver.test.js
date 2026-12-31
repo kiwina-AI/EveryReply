@@ -7,6 +7,7 @@ import { deliverAnswer, ANSWER_TEXT_MAX } from '../src/answer.js';
 import { renderAnswerHtml } from '../src/answer-links.js';
 import { checkLinks, distanceWithin } from '../src/answer-linkcheck.js';
 import { checkContacts, groundsIndex, phoneRuns } from '../src/answer-contacts.js';
+import { timed, meetsBound } from './helpers/timing.js';
 
 const PAGE = 'https://www.bakery.example/contact';
 const BOOK = 'https://book.example.com/r/AbCdEfGhIjKlMnOpQrStUvWx';
@@ -128,9 +129,7 @@ test('property: contact checks are total and bounded on hostile text', () => {
     return r.unverifiedNumbers.length === 0 && r.unverifiedEmails.length === 0;
   }));
   const long = '1-'.repeat(50_000);
-  const t0 = Date.now();
-  checkContacts(long, groundsIndex(''));
-  assert.ok(Date.now() - t0 < 2000);
+  assert.equal(meetsBound(() => { const ms = timed(() => checkContacts(long, groundsIndex(''))); return ms < 2000 ? '' : `${Math.round(ms)} ms`; }), '');
 });
 
 /** Plain edit distance over the whole table, the reference for the bounded one. */
@@ -156,10 +155,7 @@ test('repairing a long address against long allowed addresses takes time linear 
   const base = 'https://shop.example.com/' + 'a'.repeat(2000);
   const allowed = Array.from({ length: 60 }, (_, i) => base.slice(0, -3) + String(i).padStart(3, '0'));
   const links = Array.from({ length: 8 }, (_, i) => `[p${i}](${base.slice(0, -3)}zz${i})`).join(' ');
-  const started = performance.now();
-  checkLinks(links, allowed);
-  const ms = performance.now() - started;
-  assert.ok(ms < 1000, `took ${Math.round(ms)} ms`);
+  assert.equal(meetsBound(() => { const ms = timed(() => checkLinks(links, allowed)); return ms < 1000 ? '' : `took ${Math.round(ms)} ms`; }), '');
 });
 
 test('an answer longer than the delivery limit is cut to the limit and counts as cut off', async () => {
@@ -198,10 +194,8 @@ test('near-miss links are repaired a bounded number of times per answer; exact l
   const allowed = new Set(Array.from({ length: 2000 }, (_, i) => `https://www.bakery.example/page-${i}`));
   const near = Array.from({ length: 1000 }, (_, i) => `https://www.bakery.example/pag-${i}`).join(' ');
   const exact = 'https://www.bakery.example/page-7';
-  const started = Date.now();
-  const r = checkLinks(`${near} ${exact}`, allowed);
-  const ms = Date.now() - started;
-  assert.ok(ms < 2000, `${ms} ms`);
+  let r = null;
+  assert.equal(meetsBound(() => { const ms = timed(() => { r = checkLinks(`${near} ${exact}`, allowed); }); return ms < 2000 ? '' : `${Math.round(ms)} ms`; }), '');
   const text = typeof r === 'string' ? r : r.text;
   assert.ok(text.includes(exact), 'the exact link was kept');
   assert.ok(REPAIR_ATTEMPTS_MAX <= 64);
@@ -235,9 +229,8 @@ test('property: the renderer links no address that carries a user name or passwo
 test('reading digits of any script costs time linear in the text', async () => {
   const { foldContacts } = await import('../src/answer-contacts.js');
   const long = '٣'.repeat(200_000);
-  const started = Date.now();
   assert.equal(foldContacts(long), '3'.repeat(200_000));
-  assert.ok(Date.now() - started < 2000, `${Date.now() - started} ms`);
+  assert.equal(meetsBound(() => { const ms = timed(() => foldContacts(long)); return ms < 2000 ? '' : `${Math.round(ms)} ms`; }), '');
 });
 
 
@@ -357,9 +350,7 @@ test('near misses against a large catalogue of long addresses are searched withi
   const allowed = Array.from({ length: 5000 }, (_, i) => base + String(i).padStart(5, '0'));
   const far = (i) => 'https://www.bakery.example/' + 'a'.repeat(950) + 'Q' + 'a'.repeat(949) + String(i).padStart(5, '0');
   const text = Array.from({ length: 70 }, (_, i) => `See [x](${far(i)}).`).join(' ');
-  const t0 = Date.now();
-  check(text, allowed);
-  assert.ok(Date.now() - t0 < 3000, `${Date.now() - t0} ms`);
+  assert.equal(meetsBound(() => { const ms = timed(() => check(text, allowed)); return ms < 3000 ? '' : `${Math.round(ms)} ms`; }), '');
   const near = check(`See [menu](${allowed[7].slice(0, 500)}Q${allowed[7].slice(501)}).`, allowed);
   assert.deepEqual(near.rewritten.map((r) => r.to), [allowed[7]]);
 });

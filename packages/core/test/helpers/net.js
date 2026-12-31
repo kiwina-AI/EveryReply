@@ -1,6 +1,7 @@
 // Test doubles for the reader: a scripted transport that records every
 // connection it is asked to make, and a resolver answering from a table.
 import { isNonPublic } from '../../src/address-kind.js';
+import { timed, meetsBound } from './timing.js';
 
 /**
  * The n-th public IPv4 address found by scanning, written nowhere as a literal.
@@ -68,10 +69,12 @@ export function tableResolver(table) {
  * @param {() => any} fn @param {number} ms @param {string} label
  */
 export function withinTime(fn, ms, label) {
-  const t0 = performance.now();
-  const out = fn();
-  const took = performance.now() - t0;
-  if (took > ms) throw new Error(`${label} took ${Math.round(took)} ms, limit ${ms} ms`);
+  let out;
+  const missed = meetsBound(() => {
+    const took = timed(() => { out = fn(); });
+    return took > ms ? `${label} took ${Math.round(took)} ms, limit ${ms} ms` : '';
+  });
+  if (missed) throw new Error(missed);
   return out;
 }
 

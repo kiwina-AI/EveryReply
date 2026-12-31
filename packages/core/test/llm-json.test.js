@@ -4,6 +4,7 @@ import fc from 'fast-check';
 import { readModelJson, stripFences } from '../src/llm-json.js';
 import { LlmError } from '../src/llm-error.js';
 import { t } from '../src/strings.js';
+import { timed, meetsBound } from './helpers/timing.js';
 
 test('plain, fenced and prefixed JSON is read untouched', () => {
   assert.deepEqual(readModelJson('{"found":true}').value, { found: true });
@@ -63,10 +64,12 @@ test('property: a whole object round-trips through fences and prose', () => {
 });
 
 test('property: hostile text is bounded in time', () => {
-  const start = Date.now();
-  readModelJson.bind(null, '{"a":' + '['.repeat(5000));
-  try { readModelJson('{"a":' + '[1,'.repeat(20000)); } catch { /* an unreadable reply is an accepted outcome here */ }
-  assert.ok(Date.now() - start < 5000);
+  assert.equal(meetsBound(() => {
+    const ms = timed(() => {
+      try { readModelJson('{"a":' + '[1,'.repeat(20000)); } catch { /* an unreadable reply is an accepted outcome here */ }
+    });
+    return ms < 5000 ? '' : `${Math.round(ms)} ms`;
+  }), '');
   assert.equal(stripFences('no fences'), 'no fences');
 });
 

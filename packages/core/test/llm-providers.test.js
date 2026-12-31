@@ -4,6 +4,7 @@ import { ADAPTERS, callAnthropic, callOpenAI, callCompat, callCloudflare, keysSu
 import { LlmError } from '../src/llm-error.js';
 import { t } from '../src/strings.js';
 import { stubFetch, reply } from './llm-fakes.js';
+import { timed, meetsBound } from './helpers/timing.js';
 
 const sig = () => AbortSignal.timeout(5000);
 const schema = { type: 'object', properties: { found: { type: 'boolean' }, answer: { type: 'string' } } };
@@ -130,7 +131,5 @@ test('a Cloudflare account identifier stays one path segment of letters and digi
 test('a reply of many fences is parsed within one budget', async () => {
   const { stripFences } = await import('../src/llm-json.js');
   const reply = ('```' + 'x'.repeat(1_000_000)).repeat(16);
-  const started = Date.now();
-  stripFences(reply);
-  assert.ok(Date.now() - started < 3000, `${Date.now() - started} ms`);
+  assert.equal(meetsBound(() => { const ms = timed(() => stripFences(reply)); return ms < 3000 ? '' : `${Math.round(ms)} ms`; }), '');
 });

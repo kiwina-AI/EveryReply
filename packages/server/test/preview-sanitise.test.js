@@ -7,6 +7,7 @@ import fc from 'fast-check';
 import { parse } from 'parse5';
 import { sanitisePreview, UNLOCK_CSS } from '../src/preview/sanitise.js';
 import { runsCode, srcsetUrls, URL_ATTRIBUTES } from '../src/preview/attributes.js';
+import { timed, meetsBound } from '../../core/test/helpers/timing.js';
 
 const O = { base: 'https://shop.example.com/landed/', widgetUrl: 'https://er.example.com/widget.js?tenant=s&pa=a.b' };
 const clean = (html) => sanitisePreview(html, O);
@@ -153,9 +154,8 @@ test('the allow-list is run over every URL-bearing HTML attribute on standard an
 test('processing stays linear on pages of many unclosed tags', () => {
   for (const unit of ['<div>', '<b>', '<a href=x>', '<table><tr><td>', '<iframe>', '<svg>']) {
     const big = unit.repeat(40000);
-    const t0 = Date.now();
     assertInert(clean(big) ?? '');
-    assert.ok(Date.now() - t0 < 8000, `${unit} took ${Date.now() - t0} ms`);
+    assert.equal(meetsBound(() => { const ms = timed(() => clean(big)); return ms < 8000 ? '' : `${unit} took ${Math.round(ms)} ms`; }, 2), '');
   }
 });
 

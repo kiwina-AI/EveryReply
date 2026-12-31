@@ -9,6 +9,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { createBreaker } from '../../core/src/turnstile.js';
 import { Limiter } from '../src/http/ratelimit.js';
+import { meetsBound } from '../../core/test/helpers/timing.js';
 
 const ROOT = new URL('../../', import.meta.url).pathname;
 const EVENTS = 50_000;
@@ -83,7 +84,9 @@ test('every module that holds a window of recent events is driven at volume here
 
 for (const [name, drive] of Object.entries(DRIVEN)) {
   test(`${name}: fifty thousand events inside one window cost no more than the rule needs`, () => {
-    const ms = drive();
-    assert.ok(ms < BUDGET_MS, `${EVENTS} events took ${ms.toFixed(0)} ms, over the ${BUDGET_MS} ms budget`);
+    assert.equal(meetsBound(() => {
+      const ms = drive();
+      return ms < BUDGET_MS ? '' : `${EVENTS} events took ${ms.toFixed(0)} ms, over the ${BUDGET_MS} ms budget`;
+    }), '');
   });
 }

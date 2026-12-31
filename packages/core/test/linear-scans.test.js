@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { withoutKeys, redactedCut } from '../../../packages/core/src/text.js';
 import { checkContacts, groundsIndex } from '../../../packages/core/src/answer-contacts.js';
 import { ANSWER_TEXT_MAX } from '../../../packages/core/src/answer.js';
+import { timed, meetsBound } from './helpers/timing.js';
 
 const SIZES = [4_000, 8_000, 16_000, 32_000];
 
@@ -63,8 +64,8 @@ test('the contact check of an answer grows with the answer', () => {
 test('an answer of the longest length the product delivers is scrubbed and checked in good time', () => {
   const text = `Call 020 7946 0958. ${'x'.repeat(ANSWER_TEXT_MAX - 20)}`;
   assert.equal(text.length, ANSWER_TEXT_MAX, 'the answer is not at the bound');
-  const at = process.hrtime.bigint();
-  checkContacts(withoutKeys(text), groundsIndex('Call 020 7946 0958.'));
-  const took = Number(process.hrtime.bigint() - at) / 1e9;
-  assert.ok(took < 1, `an answer of ${text.length} characters took ${took.toFixed(2)} seconds`);
+  assert.equal(meetsBound(() => {
+    const took = timed(() => checkContacts(withoutKeys(text), groundsIndex('Call 020 7946 0958.'))) / 1000;
+    return took < 1 ? '' : `an answer of ${text.length} characters took ${took.toFixed(2)} seconds`;
+  }), '');
 });

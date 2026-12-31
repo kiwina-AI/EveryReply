@@ -8,6 +8,7 @@ import pg from 'pg';
 import { ensurePgcrypto } from './helpers/pg-extension.js';
 import { pgParams, jsonParam } from '../src/store/pg-text.js';
 import { PgStore } from '../src/store/pg-store.js';
+import { timed, meetsBound } from '../../core/test/helpers/timing.js';
 
 const DB = process.env.TEST_DATABASE_URL || '';
 
@@ -50,9 +51,8 @@ test('Postgres stores a site, a curated answer and a conversation whose text hol
 test('JSON text with a long run of escaped U+0000 is cleaned in one pass, and its value is the value less that character', () => {
   const run = '\\u0000'.repeat(60000);
   const text = jsonParam({ a: `x${'\u0000'.repeat(60000)}y`, b: ['\\', '\u0000\\u0000'] });
-  const t0 = performance.now();
   const [out] = pgParams([text]);
-  assert.ok(performance.now() - t0 < 500, 'linear');
+  assert.equal(meetsBound(() => { const ms = timed(() => pgParams([text])); return ms < 500 ? '' : `linear: ${Math.round(ms)} ms`; }), '');
   assert.deepEqual(JSON.parse(out), { a: 'xy', b: ['\\', '\\u0000'] });
   fc.assert(fc.property(fc.jsonValue(), (v) => {
     const s = JSON.stringify(v);

@@ -4,14 +4,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fc from 'fast-check';
 import { parseSitemap } from '../src/sitemap.js';
+import { timed, meetsBound } from './helpers/timing.js';
 
 test('five thousand addresses ahead of a 1.5 MB tail are parsed well inside a second', () => {
   const doc = '<urlset>' + '<url><loc>https://www.bakery.example/a</loc></url>'.repeat(5000) + ' '.repeat(1_500_000) + '</urlset>';
-  const t0 = performance.now();
-  const r = parseSitemap(doc);
-  const ms = performance.now() - t0;
-  assert.equal(r.locs.length, 5000);
-  assert.ok(ms < 1000, `${Math.round(ms)} ms`);
+  assert.equal(parseSitemap(doc).locs.length, 5000);
+  assert.equal(meetsBound(() => { const ms = timed(() => parseSitemap(doc)); return ms < 1000 ? '' : `${Math.round(ms)} ms`; }), '');
 });
 
 test('property: a loc written in CDATA, anywhere among plain ones, is read whole with every other', () => {

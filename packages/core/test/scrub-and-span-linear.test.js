@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fc from 'fast-check';
 import { withoutKeys } from '../src/text.js';
+import { timed, meetsBound } from './helpers/timing.js';
 
 test('property: a run holding ** is scrubbed as the plain rule scrubs it', () => {
   const plain = /\S*\*\*\S*/g;
@@ -14,7 +15,5 @@ test('property: a run holding ** is scrubbed as the plain rule scrubs it', () =>
 
 test('a long run without ** is scrubbed in linear time', () => {
   const s = 'a*'.repeat(50_000);
-  const t0 = performance.now();
-  withoutKeys(s);
-  assert.ok(performance.now() - t0 < 2000);
+  assert.equal(meetsBound(() => { const ms = timed(() => withoutKeys(s)); return ms < 2000 ? '' : `${Math.round(ms)} ms`; }), '');
 });

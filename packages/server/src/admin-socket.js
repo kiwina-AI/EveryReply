@@ -90,6 +90,8 @@ export async function listenAdminSocket(ctx, { log }) {
     const mask = process.umask(0o177);
     try { server.listen(path); } finally { process.umask(mask); }
     await listening;
+    // A fault of the listening socket is logged; it never takes the server down with it.
+    server.on('error', (err) => log.warn({ path, code: /** @type {any} */ (err)?.code }, 'admin socket fault'));
     chmodSync(path, 0o600);
   } catch (err) {
     log.warn({ path, code: err?.code }, 'admin socket not created');
@@ -98,6 +100,7 @@ export async function listenAdminSocket(ctx, { log }) {
   }
   return {
     path,
+    server,
     close: () => new Promise((ok) => server.close(() => { clearOldSocket(path); ok(undefined); })),
   };
 }
