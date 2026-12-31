@@ -79,7 +79,9 @@ export function checkVoice(text, offered = []) {
       const m = body.match(r);
       if (m && body.length > m[0].length) { body = upper(body.slice(m[0].length)); trimmed++; break; }
     }
-    if (NAMES_HOLDER.some((r) => r.test(body))) { dropped++; return { s, lead, body: null }; }
+    // Emphasis around a word never hides the holder: "The page **says**" names it as plainly.
+    const plain = body.replace(/\*+|(?<![\p{L}\p{N}])_+|_+(?![\p{L}\p{N}])/gu, '');
+    if (NAMES_HOLDER.some((r) => r.test(plain))) { dropped++; return { s, lead, body: null }; }
     return { s, lead, body };
   });
   const left = kept.map((k) => (k.body === null ? '' : k.lead + k.body)).join('');

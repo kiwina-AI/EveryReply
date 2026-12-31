@@ -20,3 +20,9 @@ test('property: a loc written in CDATA, anywhere among plain ones, is read whole
     assert.deepEqual(parseSitemap(doc).locs.map((l) => (typeof l === 'string' ? l : l.loc ?? l.url)), want);
   }));
 });
+
+test('the parser keeps nothing of a document once its parse is over', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../src/sitemap.js', import.meta.url), 'utf8');
+  assert.deepEqual(src.split('\n').filter((l) => /^(let|var)\s/.test(l)), []);
+});

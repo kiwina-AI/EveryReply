@@ -63,6 +63,22 @@ export function decodeTextBytes(b) {
 }
 
 /**
+ * The character set decodeTextBytes reads a text file in, named as a Content-Type header names it:
+ * a file served as its own bytes is labelled with the encoding it was read in.
+ * @param {Uint8Array} b
+ */
+export function textCharset(b) {
+  if (b.length >= 2 && b[0] === 0xff && b[1] === 0xfe) return 'utf-16le';
+  if (b.length >= 2 && b[0] === 0xfe && b[1] === 0xff) return 'utf-16be';
+  try {
+    new TextDecoder('utf-8', { fatal: true }).decode(b);
+    return 'utf-8';
+  } catch {
+    return 'iso-8859-1';
+  }
+}
+
+/**
  * The type of a file from its bytes, or null when it is none of the accepted
  * types (PNG, JPEG, GIF, WebP, PDF, plain text).
  * @param {Uint8Array} bytes @param {{maxText?:number}} [o]

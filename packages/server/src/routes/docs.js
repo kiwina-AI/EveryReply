@@ -3,7 +3,7 @@
 // the original served with the type sniffed from its bytes.
 import { t } from '../../../core/src/strings.js';
 import { isId } from '../../../core/src/ids.js';
-import { sniffType } from '../util/sniff.js';
+import { sniffType, textCharset } from '../util/sniff.js';
 import { parseMultipart, multipartLimit, limitMb } from '../http/multipart.js';
 import { siteRoute, siteIdOf } from '../sites/site-route.js';
 import { contentDisposition } from '../sites/files.js';
@@ -67,7 +67,7 @@ export function routes(ctx) {
         const bytes = Buffer.from(doc.original, 'base64');
         const type = sniffType(bytes, { maxText: DOC.maxBytes });
         const download = req.query?.download === '1';
-        reply.header('Content-Type', !type ? 'application/octet-stream' : type.mime === 'text/plain' ? 'text/plain; charset=utf-8' : type.mime);
+        reply.header('Content-Type', !type ? 'application/octet-stream' : type.mime === 'text/plain' ? `text/plain; charset=${textCharset(bytes)}` : type.mime);
         reply.header('Content-Disposition', contentDisposition(type && !download ? 'inline' : 'attachment', doc.name));
         reply.header('Content-Security-Policy', "sandbox; default-src 'none'");
         reply.header('X-Content-Type-Options', 'nosniff');

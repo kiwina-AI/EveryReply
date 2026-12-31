@@ -164,13 +164,13 @@ export function assembleContext(docHits, pages, budget = CONTEXT_BUDGET) {
     return true;
   };
   for (const h of docHits) {
-    if (!admit(`SOURCE: document "${h.doc}"\nSECTION: ${h.header}\n${h.text}`)) dropped++;
+    if (!admit(`SOURCE: document "${promptLine(h.doc)}"\nSECTION: ${promptLine(h.header)}\n${h.text}`)) dropped++;
   }
   for (const p of pages) {
     const list = chunkText(p.text, p.label);
     let admitted = 0;
     for (let i = 0; i < list.length; i++) {
-      if (!admit(`SOURCE: ${p.url}\nSECTION: ${list[i].header}\n${list[i].text}`)) { dropped += list.length - i; break; }
+      if (!admit(`SOURCE: ${promptLine(p.url)}\nSECTION: ${promptLine(list[i].header)}\n${list[i].text}`)) { dropped += list.length - i; break; }
       admitted++;
     }
     if (admitted > 0) citable.push(p.url);

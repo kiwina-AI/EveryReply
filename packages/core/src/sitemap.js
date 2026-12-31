@@ -72,6 +72,8 @@ export function parseSitemap(text) {
   // <url> or <sitemap>; an <image:loc> or <video:loc> inside an extension element is not a page.
   /** @type {OpenStack<{name:string}>} */
   const open = new OpenStack();
+  // The CDATA searches of this document, held for this parse only.
+  const seen = { from: 0, at: -1, done: false };
   let i = 0;
   while (i < s.length) {
     const lt = s.indexOf('<', i);
@@ -93,8 +95,8 @@ export function parseSitemap(text) {
     if (localName(name) !== 'loc') { if (!selfClosed) open.push({ name: localName(name) }); continue; }
     if (selfClosed) continue;
     const parent = open.top()?.name;
-    if (parent !== 'url' && parent !== 'sitemap') { const skip = findClose(s, i, name); i = skip < 0 ? s.length : skip; continue; }
-    const end = findClose(s, i, name);
+    if (parent !== 'url' && parent !== 'sitemap') { const skip = findClose(s, i, name, seen); i = skip < 0 ? s.length : skip; continue; }
+    const end = findClose(s, i, name, seen);
     if (end < 0) break;
     const value = readValue(s.slice(i, end));
     if (value) {
@@ -107,32 +109,29 @@ export function parseSitemap(text) {
 }
 
 /** Index of the closing tag `</name` after from, or -1. */
-/** The last CDATA search of a document: a later search from a later place reuses it while it still lies ahead. */
-let cdataSeen = { s: '', from: 0, at: -1 };
-
 /**
  * The next CDATA section at or after from. The searches of one document move forward, each
  * reusing the last answer while it lies ahead: the document is scanned for CDATA once in all.
- * @param {string} s @param {number} from
+ * @param {string} s @param {number} from @param {{from:number, at:number, done:boolean}} seen the last search of this parse
  */
-function nextCdata(s, from) {
-  const m = cdataSeen;
-  if (m.s === s && from >= m.from && (m.at < 0 || m.at >= from)) return m.at;
+function nextCdata(s, from, seen) {
+  if (seen.done && from >= seen.from && (seen.at < 0 || seen.at >= from)) return seen.at;
   const at = s.indexOf('<![CDATA[', from);
-  cdataSeen = { s, from, at };
+  Object.assign(seen, { from, at, done: true });
   return at;
 }
 
-function findClose(s, from, name) {
+/** @param {string} s @param {number} from @param {string} name @param {{from:number, at:number, done:boolean}} seen */
+function findClose(s, from, name, seen) {
   const needle = '</' + name;
   let at = s.indexOf(needle, from);
   // A closing tag written inside a CDATA section is text, not the end of the element.
-  let cdata = nextCdata(s, from);
+  let cdata = nextCdata(s, from, seen);
   while (at >= 0) {
     if (cdata >= 0 && cdata < at) {
       const ends = s.indexOf(']]>', cdata + 9);
       if (ends < 0) return -1;
-      cdata = nextCdata(s, ends + 3);
+      cdata = nextCdata(s, ends + 3, seen);
       if (ends > at) at = s.indexOf(needle, ends + 3);
       continue;
     }
