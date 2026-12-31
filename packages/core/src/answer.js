@@ -67,7 +67,8 @@ export function deliverAnswer(text, c) {
   // One repair allowance for the answer: every check of it, before and after a cut, draws on it.
   const repairs = { left: REPAIR_ATTEMPTS_MAX, chars: REPAIR_WORK_MAX };
   const links = checkLinks(over ? cutText(raw, ANSWER_TEXT_MAX) : raw, allowed, repairs);
-  const voice = checkVoice(links.text, listOf(c.offered).filter((l) => allowed.includes(l?.url)));
+  const offered = listOf(c.offered).filter((l) => allowed.includes(l?.url));
+  const voice = checkVoice(links.text, offered);
   const grounds = groundsIndex(c.grounds);
   const contacts = checkContacts(voice.text, grounds);
   const truncated = over || Boolean(c.truncated) || TRUNCATION_REASONS.includes(String(c.reason ?? ''));
@@ -94,10 +95,11 @@ export function deliverAnswer(text, c) {
   const noted = trace.truncated && Boolean(c.cutOff) && String(c.cutOff).length + 2 <= ANSWER_TEXT_MAX / 2;
   const limit = noted ? ANSWER_TEXT_MAX - String(c.cutOff).length - 2 : ANSWER_TEXT_MAX;
   // A cut never leaves part of a checked link or number behind: it ends a sentence or a line, and
-  // what is left is checked again; a repair that lengthens it past the limit is cut again, shorter.
+  // what is left is checked again, its voice included (an order may have leaned on a link the cut
+  // took); a repair that lengthens it past the limit is cut again, shorter.
   for (let round = 0, target = limit; answer.length > limit; round++) {
     if (round === CUT_ROUNDS_MAX) return refuse('blank_answer');
-    const again = checkContacts(checkLinks(cutWhole(answer, target), allowed, repairs).text, grounds);
+    const again = checkContacts(checkVoice(checkLinks(cutWhole(answer, target), allowed, repairs).text, offered).text, grounds);
     if (again.unverifiedNumbers.length || again.unverifiedEmails.length) return refuse('contact_unverified');
     const next = again.text.trim();
     if (!next) return refuse('blank_answer');

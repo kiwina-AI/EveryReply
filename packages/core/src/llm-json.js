@@ -124,6 +124,13 @@ export function readModelJson(reply, kind = null) {
   const text = stripFences(String(reply ?? ''), budget);
   let v = charged(text, budget);
   if (v !== undefined) return { value: v, truncated: false, salvaged: false };
+  // A fence marker inside a string of a whole object after prose is no fence: the object is read as written.
+  const raw = String(reply ?? '');
+  const rawStart = raw.search(/[{[]/);
+  if (rawStart >= 0 && text !== raw.trim()) {
+    v = charged(raw.slice(rawStart).trim(), budget);
+    if (v !== undefined) return { value: v, truncated: false, salvaged: false };
+  }
   const start = text.search(/[{[]/);
   if (start >= 0) {
     const body = text.slice(start);

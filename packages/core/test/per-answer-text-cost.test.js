@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { checkLinks } from '../src/answer-linkcheck.js';
 import { checkContacts, groundsIndex, foldContacts, phoneRuns, emailsIn } from '../src/answer-contacts.js';
 import { cutText } from '../src/cut.js';
+import { checkVoice } from '../src/answer-voice.js';
 
 const SITE = 'https://www.bakery.example';
 
@@ -29,6 +30,7 @@ const ALLOWED = Array.from({ length: 50 }, (_, i) => `${SITE}/menu/${i}`);
 /** One measured subject: the call, given a text of n characters. */
 const MEASURED = Object.freeze({
   checkLinks: (text) => checkLinks(text, ALLOWED),
+  checkVoice: (text) => checkVoice(text, [{ label: 'Book a table', url: `${SITE}/menu/1` }]),
   checkContacts: (text) => checkContacts(text, INDEX),
   groundsIndex: (text) => groundsIndex(text),
   cutText: (text) => cutText(text, Math.floor(text.length / 2)),

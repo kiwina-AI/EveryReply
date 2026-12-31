@@ -73,6 +73,7 @@ test('property: hostile text is bounded in time', () => {
 test('a fence marker inside a JSON string is never taken for a code fence', () => {
   assert.deepEqual(readModelJson('{"":{"```":0}}').value, { '': { '```': 0 } });
   assert.deepEqual(readModelJson('Sure. ```json\n{"a":"```"}\n```').value, { a: '```' });
+  assert.deepEqual(readModelJson('Sure. {"":{"```":""}}').value, { '': { '```': '' } });
   assert.deepEqual(readModelJson('text ```{"a":1}```').value, { a: 1 });
 });
 
