@@ -83,9 +83,12 @@ export function checkVoice(text, offered = []) {
     return { s, lead, body };
   });
   const left = kept.map((k) => (k.body === null ? '' : k.lead + k.body)).join('');
-  let linked = LINK.test(left);
   /** The addresses the answer left gives, written in any form, for whether a link is already given. */
   const given = new Set([...left.matchAll(/https?:\/\/[^\s<>()[\]]+/gi)].map((m) => sameUrl(m[0])));
+  // Whether the finished answer links anywhere is known before any sentence is judged: an order
+  // that becomes a link later in the answer counts for an earlier sentence too.
+  let linked = LINK.test(left) || kept.some((k) => k.body !== null
+    && actsOutsideLinks(k.body).some((act) => { const to = linkFor(act[0], offered); return to && !given.has(sameUrl(to.url)); }));
   const out = kept.map(({ s, lead, body: b }) => {
     // A sentence taken out leaves its line breaks: a paragraph it closed stays apart from the next.
     const gone = () => /\n*$/.exec(s)?.[0] ?? '';

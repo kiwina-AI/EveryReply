@@ -1,7 +1,7 @@
 // Request values of the site routes: one reader per value, used by every
 // route that takes it. A value of the wrong type is refused with the
 // framework's 400 body before anything is read or written.
-import { otherScheme, tryUrl, webUrl, linkUrl } from '../../../core/src/scope.js';
+import { otherScheme, tryUrl, webUrl, linkUrl, PAGE_URL_MAX } from '../../../core/src/scope.js';
 import { bodyObject, checkTypes } from '../services/request-shape.js';
 import { cutText } from '../../../core/src/cut.js';
 
@@ -34,7 +34,8 @@ export function siteAddress(raw) {
   if (otherScheme(s)) return { ok: false, blank: false };
   const withScheme = /^https?:\/\//i.test(s) ? s : 'https://' + s;
   const u = webUrl(withScheme);
-  if (!u || !u.hostname) return { ok: false, blank: false };
+  // A site address is a page address: no longer than any page the catalogue keeps.
+  if (!u || !u.hostname || u.href.length > PAGE_URL_MAX) return { ok: false, blank: false };
   return { ok: true, url: u.href };
 }
 

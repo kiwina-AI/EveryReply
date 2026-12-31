@@ -35,5 +35,5 @@ jobs:
           image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/everyreply:${version}"
           grep -qxF "    image: ${image}" docker-compose.prebuilt.yml
           printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker build --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" --label "org.opencontainers.image.version=${version}" -t "$image" .
+          docker build --build-arg "GIT_SHA=${GITHUB_SHA}" --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" --label "org.opencontainers.image.version=${version}" -t "$image" .
           docker push "$image"

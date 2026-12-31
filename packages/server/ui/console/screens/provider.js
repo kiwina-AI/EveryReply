@@ -15,7 +15,10 @@ import { refreshLlm } from '../lib/llm.js';
 import { statusCards, ratesCard } from './provider-cards.js';
 
 async function read(scope) {
-  const [cfg, rates, sys] = await Promise.all([scope.call('/api/llm/config'), scope.call('/api/system/pricing/lookup'), scope.call('/api/system')]);
+  // The published price list can take a while to arrive: the screen never waits for it.
+  const lookup = scope.call('/api/system/pricing/lookup');
+  lookup.then((rates) => scope.paint((s) => { slot(s, SCREEN).rates = rates; }), () => undefined);
+  const [cfg, sys] = await Promise.all([scope.call('/api/llm/config'), scope.call('/api/system')]);
   scope.paint((s) => {
     const st = slot(s, SCREEN);
     if (!isDirty(st)) { st.fd = draftFrom(cfg); st.fds = draftFrom(cfg); }
@@ -23,7 +26,7 @@ async function read(scope) {
     const p = sys.pricing || {};
     seed(s, SCREEN, 'price', JSON.stringify({ in: p.in ?? '', out: p.out ?? '', currency: p.currency || 'USD' }));
   });
-  return { rates, pricing: sys.pricing || {} };
+  return { pricing: sys.pricing || {} };
 }
 
 
@@ -68,10 +71,11 @@ function priceValue() {
 }
 const savePrice = autosave(SCREEN, 'price', async (scope, value) => {
   const v = JSON.parse(value);
-  scope.paint((s) => { slot(s, SCREEN).notes.price = { text: t('console.provider.pricing.saving'), tone: '' }; });
+  scope.paint((s) => { const st = slot(s, SCREEN); st.notes.price = { text: t('console.provider.pricing.saving'), tone: '' }; st.notes.priceok = null; });
   try {
     await scope.call('/api/system/pricing', { method: 'POST', body: v });
-    scope.paint((s) => { slot(s, SCREEN).notes.price = { text: t('console.provider.pricing.saved'), tone: 'ok' }; });
+    // The field's own note is cleared by the save that ends; the outcome is kept beside it.
+    scope.paint((s) => { slot(s, SCREEN).notes.priceok = { text: t('console.provider.pricing.saved'), tone: 'ok' }; });
   } catch (err) { scope.paint((s) => { slot(s, SCREEN).notes.price = null; }); throw err; }
   return value;
 });

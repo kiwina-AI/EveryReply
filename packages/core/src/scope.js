@@ -89,6 +89,8 @@ const OPAQUE_SCHEME = /^(mailto|tel|sms|callto|javascript|vbscript|data|blob|abo
  * @param {string} s trimmed text
  */
 export function otherScheme(s) {
+  // Read as an address parser reads it: leading spaces and control characters are not part of the scheme.
+  s = String(s).replace(/^[\u0000-\u0020\u007f-\u009f]+/, '');
   return !/^https?:\/\//i.test(s) && (/^[a-z][a-z0-9+.-]*:\/\//i.test(s) || OPAQUE_SCHEME.test(s));
 }
 

@@ -15,7 +15,7 @@ const REPLY_CAP = 64 * 1024;
 
 /**
  * @param {{fetch:Function, secret:string|null|undefined, token:string|null|undefined,
- *   remoteip?:string|null, url?:string, timeoutMs?:number}} input
+ *   remoteip?:string|null, timeoutMs?:number}} input
  * @returns {Promise<VerifyResult>}
  */
 export async function verifyTurnstile(input) {
@@ -26,7 +26,8 @@ export async function verifyTurnstile(input) {
   if (input.remoteip) form.set('remoteip', input.remoteip);
   let res;
   try {
-    res = await fetch(input.url ?? PROVIDER_ENDPOINTS.turnstile, {
+    // The secret goes only to Cloudflare's own address, whatever a caller passes.
+    res = await fetch(PROVIDER_ENDPOINTS.turnstile, {
       method: 'POST',
       headers: { 'content-type': 'application/x-www-form-urlencoded' },
       body: form.toString(),

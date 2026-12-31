@@ -5,8 +5,11 @@
  * @typedef {{mime:string, ext:string, inline:boolean}} Sniffed
  */
 
+/** The eight bytes every PNG file starts with (PNG specification, section 5.2). */
+const PNG_SIGNATURE = Object.freeze([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
 const IMAGES = [
-  { mime: 'image/png', ext: 'png', min: 9, test: (b) => b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47 },
+  { mime: 'image/png', ext: 'png', min: 9, test: (b) => PNG_SIGNATURE.every((x, i) => b[i] === x) },
   { mime: 'image/jpeg', ext: 'jpg', min: 4, test: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
   { mime: 'image/gif', ext: 'gif', min: 7, test: (b) => ascii(b, 0, 'GIF8') },
   { mime: 'image/webp', ext: 'webp', min: 13, test: (b) => ascii(b, 0, 'RIFF') && ascii(b, 8, 'WEBP') },

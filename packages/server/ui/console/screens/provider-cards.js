@@ -61,7 +61,7 @@ function rateRow(r) {
 }
 
 export function ratesCard(st, pricing, seeded, priceEvent, savePrice) {
-  const rows = st.data?.rates?.rows;
+  const rows = st.rates?.rows;
   const p = pricing || {};
   const cur = p.currency || 'USD';
   return html`<section class="card ratecard"><h2>${t('console.ai-provider.rates.heading')}</h2><p class="hint">${t('console.ai-provider.rates.hint')}</p>
@@ -79,5 +79,5 @@ export function ratesCard(st, pricing, seeded, priceEvent, savePrice) {
       <label class="hint" for="price-cur">${t('console.ai-provider.rates.custom.currency.label')}</label>
       <select id="price-cur" ?disabled=${!seeded} @change=${() => savePrice.change(priceEvent())}>${['usd', 'gbp', 'eur'].map((c) => html`<option value=${c.toUpperCase()}
         ?selected=${cur === c.toUpperCase()}>${t('console.ai-provider.rates.custom.currency.option-' + c)}</option>`)}</select>
-      <span class="hint" id="price-msg">${noteView(st.notes.price)}</span></div></section>`;
+      <span class="hint" id="price-msg">${noteView(st.notes.price || st.notes.priceok)}</span></div></section>`;
 }

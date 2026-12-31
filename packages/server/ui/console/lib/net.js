@@ -3,6 +3,7 @@
 // and a bare 429 is retried once after Retry-After clamped to 1-12 s.
 import { idleMs, noteTold } from './activity.js';
 import { t } from './t.js';
+import { outlivesPage } from './leaving.js';
 
 let unauthenticated = () => {};
 const inflight = new Map();
@@ -19,7 +20,7 @@ export function request(path, opts = {}) {
     headers.set('X-ER-Idle', String(idleMs()));
     noteTold();
   }
-  return fetch(path, { ...opts, headers, credentials: 'same-origin' });
+  return fetch(path, { ...opts, headers, credentials: 'same-origin', keepalive: outlivesPage(opts) });
 }
 
 export class ApiError extends Error {

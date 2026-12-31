@@ -2,7 +2,7 @@
 // unreachable result 60 seconds), at most 5,000 origins. A corrupt or unread
 // file is "unreachable", never "no rules".
 import { TtlMap } from './ttl-map.js';
-import { ReadError, READ_CODES, codeOf } from './read-error.js';
+import { ReadError, READ_CODES, codeOf, DNS_FAILURE_CODES } from './read-error.js';
 import { readRobotsCapped } from './read-capped.js';
 import { parseRobots, rulesFor } from './robots.js';
 
@@ -12,7 +12,7 @@ const MAX_ORIGINS = 5000;
 
 /** Network codes reported as themselves rather than as a robots.txt failure. */
 export const PASS_THROUGH_CODES = Object.freeze(new Set([
-  'ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT',
+  ...DNS_FAILURE_CODES, 'ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT',
   'UND_ERR_CONNECT_TIMEOUT', 'PRIVATE_ADDRESS', 'ETOOMANYREDIRECTS',
 ]));
 

@@ -3,7 +3,7 @@
 // destination. Only http and https survive; ranked, then capped at 400.
 import { attr, textOf, collapse } from './page-text.js';
 import { rewriteAppScheme, iconLabel, destinationLabel, rankLinks, linkNames, capLinks, isAsset, ACTION_LINKS_PER_PAGE, LABEL_MAX } from './action-links.js';
-import { linkUrl } from './scope.js';
+import { linkUrl, PAGE_URL_MAX } from './scope.js';
 import { hostLiteral, isLinkLocal, isNonPublic } from './address-kind.js';
 
 /** The most link elements one page is read for; a page past it is not a page a visitor reads. */
@@ -75,7 +75,8 @@ export function collectActionLinks(linkEls, pageUrl, truncations) {
     const href = attr(el, 'href');
     if (href === null) continue;
     const u = linkUrl(rewriteAppScheme(href), pageUrl);
-    if (!u || intoPrivateNetwork(u, pageUrl)) continue;
+    // An address longer than any page address is never offered: no answer could link to it.
+    if (!u || u.href.length > PAGE_URL_MAX || intoPrivateNetwork(u, pageUrl)) continue;
     if (el.tagName !== 'a' && isAsset(u)) continue;
     const label = labelOf(el, u);
     if (label) found.add(u.href, label);

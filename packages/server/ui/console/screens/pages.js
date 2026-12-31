@@ -12,7 +12,7 @@ import { excludesCard } from './pages-excludes.js';
 
 let timer = 0;
 
-function read(scope) {
+export function read(scope) {
   return scope.api('/pages').then((d) => {
     scope.paint((s) => seed(s, 'pages', 'limit', String(d.limit)));
     if (d.untitled) {

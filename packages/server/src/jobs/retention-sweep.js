@@ -8,6 +8,7 @@ import { dayPeriod } from '../../../core/src/spend-store.js';
 import { unlinkAfter } from '../util/unlink-after.js';
 import { sitesOf } from '../sites/index.js';
 import { LOG_DAYS } from '../../../core/src/try/limits.js';
+import { scheduleJob } from './schedule.js';
 
 export const PRUNED_PREFIXES = Object.freeze(['visitor:', 'unverified:', 'turnstile:']);
 const DAY_MS = 86400000;
@@ -28,12 +29,9 @@ export async function retentionSweep(ctx, log, nowMs = clockMs(ctx)) {
 }
 
 /**
- * @param {any} ctx @param {any} log @param {{intervalMs?:number}} [o] @returns {() => void} stop
+ * @param {any} ctx @param {any} log @param {{intervalMs?:number}} [o] @returns {() => Promise<void>} stop
  */
 export function scheduleRetentionSweep(ctx, log, o = {}) {
-  const timer = setInterval(() => {
-    retentionSweep(ctx, log).catch((err) => log.error({ err: { message: err?.message } }, 'retention sweep failed'));
-  }, o.intervalMs ?? ctx.config.PURGE_INTERVAL_MS);
-  timer.unref();
-  return () => clearInterval(timer);
+  return scheduleJob(() => retentionSweep(ctx, log).catch((err) => log.error({ err: { message: err?.message } }, 'retention sweep failed')),
+    o.intervalMs ?? ctx.config.PURGE_INTERVAL_MS, { repeat: true });
 }

@@ -66,3 +66,16 @@ test('property: the page list the pick is shown stays within its budget, however
     assert.ok(lines[0].startsWith(`${HOST}/0-`), 'the first entries are the ones shown');
   }), { numRuns: 40 });
 });
+
+test('property: a page cut off the list at the budget can never be picked, by its address, its decoded form or its line', () => {
+  fc.assert(fc.property(fc.integer({ min: 2, max: 60 }), fc.integer({ min: 20, max: 400 }), (n, budget) => {
+    const visible = Array.from({ length: n }, (_, i) => ({ url: `${HOST}/caf%C3%A9-${i}`, title: `Page ${i}` }));
+    const { lines, back } = catalogueLines(visible, budget);
+    const shown = visible.slice(0, lines.length);
+    const cut = visible.slice(lines.length);
+    for (const e of cut) {
+      assert.deepEqual(pickedPages([e.url, decodeURIComponent(e.url), `${decodeURIComponent(e.url)} - ${e.title}`], back, []), [], e.url);
+    }
+    for (const e of shown.slice(0, 3)) assert.deepEqual(pickedPages([e.url], back, []), [e.url]);
+  }), { numRuns: 200 });
+});

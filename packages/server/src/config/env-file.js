@@ -79,5 +79,5 @@ export function withValues(text, values) {
     if (ph >= 0) lines[ph] = line;
     else lines.push(line);
   }
-  return lines.join('\n') + '\n';
+  return lines.length ? lines.join('\n') + '\n' : '';
 }

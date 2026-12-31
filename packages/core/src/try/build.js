@@ -7,7 +7,7 @@ import { buildCatalogue, bindSiteRead } from '../catalogue.js';
 import { readPage } from '../page-read.js';
 import { pageWords, keywordTitles, eachLimited, ENRICH_CONCURRENCY } from '../enrich.js';
 import { TIMEOUTS } from '../reader.js';
-import { codeOf, READ_CODES } from '../read-error.js';
+import { codeOf, READ_CODES, DNS_FAILURE_CODES } from '../read-error.js';
 import { demoHost } from './address.js';
 import { demoKey } from './keys.js';
 import { recordTryEvent } from './stats.js';
@@ -35,7 +35,7 @@ export function buildFailure(err, display, nameMissing = null) {
     if (status === 429 || status >= 500) return { code: `http_${status}`, error: say('api.error.try.unavailable-site') };
     return { code: `http_${status}`, error: say('api.error.try.unreadable') };
   }
-  if (code === 'ENOTFOUND' || code === 'EAI_AGAIN') return { code: `net_${code}`, error: say('api.error.try.not-found') };
+  if (DNS_FAILURE_CODES.has(code)) return { code: `net_${code}`, error: say('api.error.try.not-found') };
   if (code !== 'UNKNOWN' && NETWORK_CODE.test(code)) return { code: `net_${code}`, error: say('api.error.try.unreadable') };
   if (nameMissing === true) return { code: 'net_ENOTFOUND', error: say('api.error.try.not-found') };
   return { code: 'site_unreachable', error: say('api.error.try.unreadable') };

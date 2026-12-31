@@ -6,6 +6,7 @@ import { sitemapHints, isAllowed } from './robots.js';
 import { inScope, baseHost, canonicalUrl, slugOf, homeUrl, tryUrl, stripCredentials } from './scope.js';
 import { pageModel } from './page-model.js';
 import { ruleMatcher } from './excludes.js';
+import { isAsset } from './action-links.js';
 
 export const WALK = Object.freeze({ maxDocuments: 50, maxQueue: 50, budgetMs: 40000 });
 export const THIN_CATALOGUE = 2;
@@ -59,7 +60,8 @@ export async function walkSitemaps(origin, { read, robotsFor, base, maxPages, no
       if (!u || !inScope(u, base)) continue;
       u.hash = '';
       if (isIndex || looksLikeSitemap(u)) { enqueue(u.href); continue; }
-      if (seen.has(u.href)) continue;
+      // A file a sitemap lists (a PDF, a picture) is never a page, as on the home page.
+      if (isAsset(u) || seen.has(u.href)) continue;
       if (pages.length >= maxPages) { stopped = 'pages'; break; }
       seen.add(u.href);
       pages.push(u.href);

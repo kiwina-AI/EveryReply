@@ -88,3 +88,16 @@ test('property: a lead-in taken off never re-cases a name that has a capital of 
   }));
   assert.ok(checkVoice('The page says that bread is baked daily.').text.startsWith('Bread is baked daily.'));
 });
+
+test('property: whether an order with no link of its own is kept never depends on where in the answer the linked order stands', async () => {
+  const fc = (await import('fast-check')).default;
+  const offered = [{ label: 'Book a table', url: 'https://www.bakery.example/table' }];
+  const plain = fc.constantFrom('You can apply online.', 'Please register today.', 'Subscribe now for news.');
+  const linked = fc.constantFrom('You can book a table for tonight.', 'Book a table at any time.');
+  fc.assert(fc.property(plain, linked, (p, l) => {
+    const first = checkVoice(`${p} ${l}`, offered).text;
+    const last = checkVoice(`${l} ${p}`, offered).text;
+    assert.equal(first.includes(p), last.includes(p), `${first} | ${last}`);
+    assert.ok(first.includes(p), 'an answer that links somewhere keeps every order');
+  }));
+});

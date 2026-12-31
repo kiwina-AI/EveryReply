@@ -189,11 +189,14 @@ export async function wireServer(ctx, app, o = {}) {
   }
   return {
     close: async () => {
-      for (const stop of stops) stop();
-      // New connections stop first; in-flight requests and the work they started then finish.
+      const jobs = stops.map((stop) => stop());
+      // New connections stop first; in-flight requests, the work they started and a job's pass then finish.
       await app.close();
+      await Promise.all(jobs);
       await ctx.sites.learner.idle();
       await ctx.answers.settled();
+      await ctx.preview.warm.settled();
+      await ctx.preview.renders.settled();
     },
   };
 }

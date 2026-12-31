@@ -1,7 +1,7 @@
 // The operator-facing sentence for a failed read, chosen in a fixed order
 // of precedence. Words come only from the string table.
 import { t } from './strings.js';
-import { codeOf, READ_CODES } from './read-error.js';
+import { codeOf, READ_CODES, DNS_FAILURE_CODES } from './read-error.js';
 import { tryUrl } from './scope.js';
 import { cutText } from './cut.js';
 
@@ -41,7 +41,7 @@ export function failureSentence(err, url) {
   if (code === READ_CODES.ROBOTS_DISALLOWED) return t('api.fetch-failure.robots-disallowed', { host });
   if (code === READ_CODES.ROBOTS_UNREACHABLE) return t('api.fetch-failure.robots-unreachable', { host });
   if (code === READ_CODES.CRAWL_DELAY) return t('api.fetch-failure.robots-crawl-delay', { host });
-  if (code === 'ENOTFOUND' || code === 'EAI_AGAIN' || code === 'EAI_NONAME') return t('api.fetch-failure.dns', { host });
+  if (DNS_FAILURE_CODES.has(code)) return t('api.fetch-failure.dns', { host });
   if (code === 'ECONNREFUSED') return t('api.fetch-failure.connection-refused', { host });
   if (code === 'ECONNRESET') return t('api.fetch-failure.connection-reset', { host });
   if (TLS_PREFIXES.some((p) => code.startsWith(p))) return t('api.fetch-failure.certificate', { host, code });

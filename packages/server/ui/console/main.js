@@ -5,6 +5,7 @@ import { render } from './lib/lit.js';
 import { api, onUnauthenticated } from './lib/net.js';
 import { state, update, onChange, currentSite } from './lib/store.js';
 import { read as readOverview } from './screens/overview.js';
+import { read as readPages } from './screens/pages.js';
 import { landingScreen, strippedAddress, carriesParams } from './lib/landing.js';
 import { setPeriod, startIdleWatch } from './lib/idle.js';
 import { loadScreen } from './lib/screen.js';
@@ -43,7 +44,11 @@ function loadShared() {
   loadScreen('system', (sc) => sc.call('/api/system'), { quiet: true });
   refreshLlm();
   // The Overview's dismissed rows decide the sidebar dots on every screen.
-  if (currentSite(state)) loadScreen('site', readOverview, { quiet: true });
+  if (currentSite(state)) {
+    loadScreen('site', readOverview, { quiet: true });
+    // The Website pages mark is read on every screen, as the other marks are.
+    loadScreen('pages', readPages, { quiet: true });
+  }
 }
 
 async function boot() {

@@ -96,6 +96,9 @@ export function catalogueLines(visible, budget = CATALOGUE_BUDGET) {
   // The list is cut at the budget in the order given: the entries first in the catalogue are shown.
   const lines = [];
   for (let i = 0, used = 0; i < all.length && used + all[i].length + 1 <= budget; i++) { used += all[i].length + 1; lines.push(all[i]); }
+  // Only a page the list shows can be picked: the names of the pages cut off are forgotten.
+  const shownPages = new Set(listed.slice(0, lines.length).map((e) => e.url));
+  for (const [name, real] of back) if (!shownPages.has(real)) back.delete(name);
   return { lines, back, dropped: all.length - lines.length };
 }
 

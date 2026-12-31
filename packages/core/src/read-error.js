@@ -22,6 +22,9 @@ export const READ_CODES = Object.freeze({
   NETWORK_REFUSED_UNDER_TEST: 'NETWORK_REFUSED_UNDER_TEST',
 });
 
+/** Every code a failed name lookup is reported with, whichever resolver answered. */
+export const DNS_FAILURE_CODES = Object.freeze(new Set(['ENOTFOUND', 'EAI_AGAIN', 'EAI_NONAME', 'EAI_NODATA']));
+
 export class ReadError extends Error {
   /**
    * @param {string} code
