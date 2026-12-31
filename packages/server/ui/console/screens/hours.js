@@ -9,6 +9,8 @@ import { autosave, seed, isSeeded, savedClass } from '../lib/autosave.js';
 import { patchSite } from '../lib/sites.js';
 import { DAYS, TIMES, dayOrder, weekInfo, zones, nowIn } from './hours-time.js';
 import { draftFrom, draftWindows, invalid, keptOvernight, overnightNotice, withTime } from './hours-rules.js';
+// A day can start at any half hour that leaves a later one to end at.
+const STARTS = TIMES.slice(0, -1);
 
 const SCREEN = 'hours';
 /** The pending save of each site's schedule. */
@@ -117,7 +119,7 @@ function view(s) {
       return html`<tr class=${sched && day.on ? '' : 'off'}><td class="dcell"><label class="pick"><input type="checkbox" ?disabled=${!sched} .checked=${day.on}
           @change=${(e) => change((x) => { x.days[d].on = e.target.checked; })}>${t('console.hours.day.' + DAYS[d])}</label></td>
         <td class="hint"><span class="lng">${t('console.hours.row.from')}</span></td>
-        <td>${times(withTime(TIMES, day.start), day.start, off, (v) => change((x) => { x.days[d].start = v; if (x.days[d].end <= v) x.days[d].end = TIMES.find((y) => y > v) || '23:30'; }))}</td>
+        <td>${times(withTime(STARTS, day.start), day.start, off, (v) => change((x) => { x.days[d].start = v; if (x.days[d].end <= v) x.days[d].end = TIMES.find((y) => y > v) || '23:30'; }))}</td>
         <td class="hint"><span class="lng">${t('console.hours.row.to')}</span><span class="shrt">${t('console.hours.row.to.short')}</span></td>
         <td>${times(withTime([...(keptOvernight(day) ? [day.end] : []), ...TIMES.filter((x) => x > day.start)], day.end > day.start || keptOvernight(day) ? day.end : ''), day.end, off, (v) => change((x) => { x.days[d].end = v; }))}</td></tr>`;
     })}</tbody></table>

@@ -52,6 +52,8 @@ export function overnightNotice(h, t) {
 
 /** The refusal of a draft that may not be saved, or ''. @param {any} h @param {(key:string, params?:object) => string} t */
 export function invalid(h, t) {
+  // Only a schedule in force is judged: a day's draft never stops a save of answering around the clock.
+  if (h.mode !== 'schedule') return '';
   const day = h.days.findIndex((d) => d.on && d.end <= d.start && !keptOvernight(d));
   return day < 0 ? '' : t('console.hours.error.end-before-start', { day: t('console.hours.day.' + DAYS[day]) });
 }
@@ -64,6 +66,8 @@ export function invalid(h, t) {
 export function draftWindows(h) {
   return h.days.flatMap((d, day) => {
     if (!d.on) return [];
+    // Outside a schedule a day whose times the server would refuse is not sent; inside one, invalid() holds the save.
+    if (h.mode !== 'schedule' && d.end <= d.start && !keptOvernight(d)) return [];
     const shown = d.stored?.length ? d.stored[d.stored.length - 1] : null;
     if (shown && padTime(shown.start) === d.start && padTime(shown.end) === d.end) return d.stored;
     return [{ day, start: d.start, end: d.end }];

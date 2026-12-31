@@ -49,3 +49,23 @@ test('a website larger than READ_ALL_MAX is read only as far as the picks name',
   assert.ok(reads.length <= 2 * PICK_MAX, `${reads.length} pages read`);
   assert.ok(reads.length < READ_ALL_MAX + 1);
 });
+
+test('property: a small website is read whole when the pick names no page at all', async () => {
+  await fc.assert(fc.asyncProperty(fc.integer({ min: 1, max: READ_ALL_MAX }).chain((n) => fc.tuple(fc.constant(n), fc.integer({ min: 1, max: n }))),
+    fc.constantFrom({ urls: [] }, { urls: ['https://elsewhere.example/'] }, { urls: 'garbled' }, {}), async ([n, at], pickValue) => {
+      const urls = Array.from({ length: n }, (_, i) => page(i + 1));
+      const site = bakerySite({ site_index: urls.map((url) => ({ url, slug: url.split('/').pop(), title: 'Misleading title' })) });
+      const reads = [];
+      const model = {
+        complete: async (req) => {
+          if (req.kind === 'pick') return done({ ...pickValue, reasoning: '' });
+          const found = req.user.includes('The rye loaf is 14.');
+          return done({ found, source: found ? page(at) : '', answer: found ? 'The rye loaf is 14.' : 'We do not have that detail.' });
+        },
+      };
+      const readPage = async (u) => { reads.push(u); return { url: u, model: pageModel(html(Number(u.split('/').pop()), u === page(at)), u), rendered: false }; };
+      const r = await answerQuestion({ site, question: 'How much is the rye loaf?', history: [], curated: [], documents: [], searchLimit: 400 }, { model: () => model, readPage });
+      assert.equal(r.found, true, `${n} pages, the answer on page ${at}, pick ${JSON.stringify(pickValue)}`);
+      assert.deepEqual([...reads].sort(), [...urls].sort());
+    }), { numRuns: 40 });
+});

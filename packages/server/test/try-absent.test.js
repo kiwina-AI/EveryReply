@@ -40,6 +40,7 @@ test('without the Try package the server starts and demonstrations are unknown e
       const later = new Date(Date.now() + 3_600_000).toISOString();
       demos.live = (await store.createTenant({ name: 'shop.example.com', site_url: 'https://shop.example.com/', robots_mode: 'obey', expires_at: later })).row;
       await store.addUsage(`try:asked:${demos.live.id}`, 'life', {});
+      await store.addTryLog({ kind: 'question', tenant_id: demos.live.id, host: 'shop.example.com', question: 'When do you open?', answer: 'At nine.', code: null, cost: 0 });
     },
   });
   const base = `http://127.0.0.1:${srv.port}`;
@@ -73,6 +74,9 @@ test('without the Try package the server starts and demonstrations are unknown e
     ceiling = limits.find((l) => l.key === 'try:spend');
     assert.ok(ceiling, 'the demonstrations ceiling is present');
     await retentionSweep(srv.ctx, { info() {}, warn() {}, error() {} });
+    assert.equal((await srv.ctx.store.listTryLog(new Date(0))).length, 1, 'a Try log row within its 30 days is kept');
+    await retentionSweep(srv.ctx, { info() {}, warn() {}, error() {} }, Date.now() + 31 * 86_400_000);
+    assert.deepEqual(await srv.ctx.store.listTryLog(new Date(0)), [], 'a Try log row past its 30 days outlives the Try feature');
     const del = await call(`/api/tenants/${demos.live.id}`, { method: 'DELETE', headers: { authorization: `Bearer ${key}` } });
     assert.equal(del.status, 200);
     assert.equal(await srv.ctx.store.getTenant(demos.live.id), null);

@@ -62,3 +62,16 @@ test('a sweep drops every expired window, wherever a clock step left it', () => 
     for (const [k, w] of l.table) assert.ok(clock - w.start < 1000 || k.startsWith('new'), `${k} expired and kept`);
   }));
 });
+
+test('a table full of callers over their limit still costs a constant amount per new key', () => {
+  let t = 0;
+  const maxKeys = 1000;
+  const l = new Limiter({ windowMs: 60_000, maxKeys, now: () => t });
+  for (let i = 0; i < maxKeys; i++) { l.hit(`over${i}`, 1); l.hit(`over${i}`, 1); }
+  // Every walk of the table starts an iteration of it.
+  let walks = 0;
+  const iterate = Map.prototype[Symbol.iterator];
+  l.table[Symbol.iterator] = function () { walks += 1; return iterate.call(this); };
+  for (let i = 0; i < 20_000; i++) { t += 1; l.hit(`new${i}`, 5); assert.ok(l.table.size <= maxKeys * 2 + 1); }
+  assert.ok(walks <= 3 * (20_000 / (maxKeys / 10) + 1), `the table was walked ${walks} times for 20,000 new keys`);
+});

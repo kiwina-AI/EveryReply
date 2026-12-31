@@ -13,6 +13,7 @@ import { buildApp } from '../src/http/app.js';
 import { mintSetupToken } from '../src/auth/setup-token.js';
 import { sourceFiles, hits } from './helpers/source.js';
 import pg from 'pg';
+import { ensurePgcrypto } from './helpers/pg-extension.js';
 
 const src = sourceFiles();
 const quiet = { warn() {}, info() {}, error() {}, debug() {} };
@@ -27,7 +28,7 @@ async function ownSchema() {
   const name = 'qa_setup_' + randomBytes(6).toString('hex');
   const admin = new pg.Client({ connectionString: DB });
   await admin.connect();
-  try { await admin.query(`CREATE SCHEMA ${name}`); } finally { await admin.end(); }
+  try { await ensurePgcrypto(admin); await admin.query(`CREATE SCHEMA ${name}`); } finally { await admin.end(); }
   schemas.push(name);
   const u = new URL(DB);
   u.searchParams.set('options', `-c search_path=${name}`);

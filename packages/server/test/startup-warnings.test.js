@@ -23,3 +23,9 @@ test('SPEND_LIMIT=0 warns that no ceiling applies; any other value does not', ()
   assert.ok(warns({ SPEND_LIMIT: '0' }).includes(t('cli.startup.spend-limit-off')));
   for (const v of [undefined, '5', '']) assert.ok(!warns(v === undefined ? {} : { SPEND_LIMIT: v }).includes(t('cli.startup.spend-limit-off')), String(v));
 });
+
+test('a start that reads private addresses without consent warns, wherever the Try feature is installed', () => {
+  const warns = (env) => startupWarnings(readConfig(env).config, []).map((w) => w.text);
+  assert.ok(warns({ DEMO_ALLOW_PRIVATE_ADDRESSES: '1' }).includes(t('cli.startup.demo-private-addresses')));
+  assert.ok(!warns({}).includes(t('cli.startup.demo-private-addresses')));
+});

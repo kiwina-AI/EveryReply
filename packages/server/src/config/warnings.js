@@ -15,6 +15,7 @@ export function startupWarnings(config, unreadable) {
   if (config.ORIGIN_SECRET && !config.CLIENT_IP_HEADER) out.push({ text: t('cli.startup.client-ip-header-unset') });
   if (config.TRUST_PROXY === '1' && !config.ORIGIN_SECRET) out.push({ text: t('cli.startup.trust-proxy-unlocked') });
   if (config.SPEND_LIMIT === 0) out.push({ text: t('cli.startup.spend-limit-off') });
+  if (config.DEMO_ALLOW_PRIVATE_ADDRESSES === true) out.push({ text: t('cli.startup.demo-private-addresses') });
   if (!config.DATABASE_URL) out.push({ text: t('cli.startup.json-store', { path: config.JSON_STORE_PATH }) });
   return out;
 }

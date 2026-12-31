@@ -50,6 +50,9 @@ export function pageModel(html, pageUrl) {
   let description = '';
   let customElements = 0;
   let headingBuf = null;
+  // A heading inside a heading (<h1><span><h2>) keeps the outer heading's text: one buffer per open heading.
+  /** @type {(string[]|null)[]} */
+  const outerHeadings = [];
 
   /** Frames: [node, textOff, visOff, closing] @type {[any, number, number, boolean][]} */
   const stack = [[doc, 0, 0, false]];
@@ -58,14 +61,14 @@ export function pageModel(html, pageUrl) {
     const tag = node.tagName;
     if (closing) {
       if (!tOff) {
-        if (Object.hasOwn(HEADING, tag)) { text.push('\n'); if (headingBuf) headings.push({ level: Number(tag[1]), text: collapse(headingBuf.join('')) }); headingBuf = null; }
+        if (Object.hasOwn(HEADING, tag)) { text.push('\n'); if (headingBuf) headings.push({ level: Number(tag[1]), text: collapse(headingBuf.join('')) }); headingBuf = outerHeadings.pop() ?? null; }
         else text.push(LINE_CLOSE.has(tag) ? '\n' : ' ');
       }
       if (!vOff) visible.push(' ');
       continue;
     }
     if (node.nodeName === '#text') {
-      if (!tOff) { text.push(node.value); if (headingBuf) headingBuf.push(node.value); }
+      if (!tOff) { text.push(node.value); if (headingBuf) headingBuf.push(node.value); for (const o of outerHeadings) o?.push(node.value); }
       if (!vOff) visible.push(node.value);
       continue;
     }
@@ -96,7 +99,7 @@ export function pageModel(html, pageUrl) {
         continue;
       }
       if (!t) {
-        if (Object.hasOwn(HEADING, tag)) { text.push('\n\n' + HEADING[tag]); headingBuf = []; }
+        if (Object.hasOwn(HEADING, tag)) { text.push('\n\n' + HEADING[tag]); outerHeadings.push(headingBuf); headingBuf = []; }
         else if (tag === 'li') text.push('\n- ');
         else if (tag === 'br') text.push('\n');
         else text.push(' ');
@@ -180,6 +183,13 @@ function discoverHrefs(linkEls, scriptTexts, pageUrl) {
 function decodeEntities(s) {
   if (!s.includes('&')) return s;
   const frag = /** @type {any} */ (parse('<a href="' + s.replace(/"/g, '&quot;') + '"></a>'));
-  const a = frag.childNodes[0]?.childNodes?.[1]?.childNodes?.[0];
+  // The anchor is found wherever the parser lays it, never at a fixed place in the tree.
+  /** @type {any[]} */
+  const queue = [frag];
+  let a = null;
+  while (queue.length && !a) {
+    const n = queue.shift();
+    if (n.tagName === 'a') a = n; else queue.push(...(n.childNodes ?? []));
+  }
   return a ? attr(a, 'href') ?? s : s;
 }

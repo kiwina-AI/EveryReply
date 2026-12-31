@@ -40,7 +40,8 @@ function addressesOf(v) { return listOf(v).filter((u) => typeof u === 'string');
 /**
  * A checked answer cut to at most max characters at the end of its last whole
  * sentence or line, or failing both at its last space: never inside a word, a
- * link or an address that has a space before it.
+ * link or an address that has a space before it. A text with no space before max
+ * is one unbroken run and is cut at max.
  * @param {string} s @param {number} max
  */
 function cutWhole(s, max) {
@@ -88,7 +89,10 @@ export function deliverAnswer(text, c) {
   if (!answer) return refuse('blank_answer');
   // Link rewriting can lengthen the text: the limit holds for what is delivered, its cut-off note included.
   if (answer.length > ANSWER_TEXT_MAX) trace.truncated = true;
-  const limit = trace.truncated && c.cutOff ? Math.max(0, ANSWER_TEXT_MAX - String(c.cutOff).length - 2) : ANSWER_TEXT_MAX;
+  // A cut-off note is appended only where the answer keeps at least half the limit: a note too long for
+  // that is left off, and never takes the place of the answer it was written to close.
+  const noted = trace.truncated && Boolean(c.cutOff) && String(c.cutOff).length + 2 <= ANSWER_TEXT_MAX / 2;
+  const limit = noted ? ANSWER_TEXT_MAX - String(c.cutOff).length - 2 : ANSWER_TEXT_MAX;
   // A cut never leaves part of a checked link or number behind: it ends a sentence or a line, and
   // what is left is checked again; a repair that lengthens it past the limit is cut again, shorter.
   for (let round = 0, target = limit; answer.length > limit; round++) {
@@ -100,7 +104,7 @@ export function deliverAnswer(text, c) {
     target -= Math.max(1, next.length - limit);
     answer = next;
   }
-  const note = trace.truncated && c.cutOff ? cutText(String(c.cutOff), ANSWER_TEXT_MAX) : '';
+  const note = noted ? String(c.cutOff) : '';
   const citable = new Set(addressesOf(c.citable));
   const source = typeof c.source === 'string' ? c.source : '';
   const sources = source && citable.has(source) ? [source] : [];

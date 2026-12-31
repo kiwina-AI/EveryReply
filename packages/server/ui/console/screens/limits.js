@@ -93,18 +93,19 @@ export default {
     const d = st.data;
     const sp = d?.spend;
     const seeded = isSeeded(st, 'spend');
-    const envSet = d?.spend_source === 'environment';
+    // A ceiling set by the server environment is read-only in every part: amount, currency and period alike.
+    const spendLocked = !seeded || d?.spend_source === 'environment';
     return html`<div id="limitscard">
       <section class="card">${head('console-limits-spending', t('console.limits.spend.heading'), t('console.limits.spend.hint'),
         lnote('console-limits-note', spendState(d), t('console.limits.spend.note')))}
         <div class="lbody"><label class="field lfield" style="max-width:420px"><span>${t('console.limits.spend.field.label')}</span>
           <span class="row" style="gap:8px"><input id="lim-amount" type="number" step="0.01" placeholder=${t('console.limits.spend.field.placeholder')}
-            class=${savedClass(st, 'spend')} .value=${sp ? Number(sp.amount).toFixed(2) : ''} ?disabled=${!seeded || envSet}
+            class=${savedClass(st, 'spend')} .value=${sp ? Number(sp.amount).toFixed(2) : ''} ?disabled=${spendLocked}
             @input=${() => saveSpend.input(spendEvent())} @blur=${saveSpend.blur}>
-          <select id="lim-currency" aria-label=${t('console.limits.spend.currency.aria-label')} ?disabled=${!seeded}
+          <select id="lim-currency" aria-label=${t('console.limits.spend.currency.aria-label')} ?disabled=${spendLocked}
             @change=${() => saveSpend.change(spendEvent())}>${CURRENCIES.map((c) => html`<option value=${c.toUpperCase()}
             ?selected=${(sp?.currency || 'USD') === c.toUpperCase()}>${t('console.limits.spend.currency.option-' + c)}</option>`)}</select>
-          <select id="lim-window" aria-label=${t('console.limits.spend.period.aria-label')} ?disabled=${!seeded}
+          <select id="lim-window" aria-label=${t('console.limits.spend.period.aria-label')} ?disabled=${spendLocked}
             @change=${() => saveSpend.change(spendEvent())}>${['day', 'month'].map((w) => html`<option value=${w}
             ?selected=${(sp?.window || 'day') === w}>${t('console.limits.spend.period.' + w)}</option>`)}</select></span></label>
           <p class="hint bad" id="lim-amount-error">${noteView(st.notes.spend)}${st.error || nothing}</p></div></section>

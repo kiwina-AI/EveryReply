@@ -1,13 +1,13 @@
 // The writer of the settings file (ENV_FILE), used by every route that
 // writes it. Several names are written in one write, all or nothing; a new file
-// is created 0600, a read-only file is refused, and writeAtomic keeps a symlink
+// is created 0600, an existing one is left readable by its owner alone, a read-only file is refused, and writeAtomic keeps a symlink
 // and falls back to an in-place write for a bind-mounted file.
 import { readFile, stat } from 'node:fs/promises';
 import { ensurePrivateDir } from '../util/private-dir.js';
 import { dirname, join } from 'node:path';
 import { SETTINGS } from '../../../core/src/config-table.js';
 import { parseEnvText, withValues } from './env-file.js';
-import { writeAtomic } from '../util/atomic-write.js';
+import { writeAtomic, keepOwnerOnly } from '../util/atomic-write.js';
 
 /**
  * @typedef {{ok:boolean, values?:Map<string,string>, exists?:boolean, code?:'no_file'|'io', error?:string}} ReadResult
@@ -87,11 +87,15 @@ async function writeNow(p, values) {
   }
   const next = withValues(text, values);
   if (next === null) return { ok: false, code: 'refused' };
-  if (next === text) return { ok: true };
+  if (next === text) {
+    // An unchanged save still leaves the file readable by its owner alone.
+    try { await keepOwnerOnly(p); } catch (err) { return { ok: false, code: 'io', error: String(err.code ?? 'EIO') }; }
+    return { ok: true };
+  }
   try {
     // A missing data folder for the settings file is made as every data folder is: private.
     if (!(await folderExists(dirname(p)))) await ensurePrivateDir(dirname(p));
-    await writeAtomic(p, next, { mode: 0o600, refuseReadOnly: true });
+    await writeAtomic(p, next, { mode: 0o600, refuseReadOnly: true, ownerOnly: true });
   } catch (err) {
     return { ok: false, code: 'io', error: String(err.code ?? 'EIO') }; // read-only, missing directory or disk failure
   }

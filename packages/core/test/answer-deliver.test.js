@@ -375,3 +375,14 @@ test('property: an entry of the allowed or citable lists that is not a string is
     assert.deepEqual(r.sources, ['https://www.bakery.example/menu']);
   }));
 });
+
+test('property: a cut-off note of any length never takes the place of the answer it closes', async () => {
+  const { ANSWER_TEXT_MAX } = await import('../src/answer.js');
+  fc.assert(fc.property(fc.integer({ min: 1, max: ANSWER_TEXT_MAX * 2 }), (noteLen) => {
+    const note = 'n'.repeat(noteLen);
+    const d = deliverAnswer('Our loaves are fresh. '.repeat(ANSWER_TEXT_MAX / 10), { ...base(), cutOff: note });
+    assert.equal(d.ok, true, `note of ${noteLen}`);
+    assert.ok(d.answer.startsWith('Our loaves are fresh.'), `note of ${noteLen}`);
+    assert.ok(d.answer.length <= ANSWER_TEXT_MAX);
+  }), { numRuns: 200 });
+});

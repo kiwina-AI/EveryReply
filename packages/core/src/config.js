@@ -25,12 +25,13 @@ export function settingOf(name) {
 }
 
 /**
- * A setting's text without its trailing comment: the one rule for every reader of
- * a setting, a value that is nothing but a comment included.
+ * A setting's text without its trailing comment on any of its lines: the one rule for every
+ * reader of a setting, a value that is nothing but a comment included.
  * @param {string} text
  */
 export function withoutComment(text) {
-  return String(text).replace(/(^|\s+)#.*$/, '').trim();
+  // A value written over several lines loses the comment of every line, not of the last one alone.
+  return String(text).replace(/(^|[^\S\r\n]+)#[^\r\n]*/gm, '').trim();
 }
 
 /**

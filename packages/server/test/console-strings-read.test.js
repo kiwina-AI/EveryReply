@@ -4,12 +4,12 @@
 // key added to the table and read by nothing fails at once.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = new URL('../../../', import.meta.url).pathname;
 const TABLE = JSON.parse(readFileSync(join(ROOT, 'packages/core/strings.json'), 'utf8'));
-const DIRS = ['packages/server/ui', 'packages/server/src', 'packages/core/src', 'packages/widget', 'packages/try'];
+const DIRS = ['packages/server/ui', 'packages/server/src', 'packages/core/src', 'packages/widget', 'packages/try'].filter((d) => existsSync(join(ROOT, d)));
 
 const files = (dir) => readdirSync(dir).flatMap((n) => {
   const p = join(dir, n);

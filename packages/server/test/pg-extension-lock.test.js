@@ -3,7 +3,7 @@
 // migration takes, and two test files never race on the extension catalogue.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 test('every extension a test creates is created under the schema lock', () => {
@@ -17,7 +17,7 @@ test('every extension a test creates is created under the schema lock', () => {
       else if (/\.(m?js)$/.test(e.name) && /\/test\//.test(p)) files.push(p);
     }
   };
-  for (const d of ['packages', 'scripts', 'demo']) walk(join(root, d));
+  for (const d of ['packages', 'scripts', 'demo']) if (existsSync(join(root, d))) walk(join(root, d));
   const bad = files.filter((f) => !f.endsWith('helpers/pg-extension.js') && !f.endsWith('pg-extension-lock.test.js')
     && /query\([^)]*CREATE EXTENSION/i.test(readFileSync(f, 'utf8')));
   assert.ok(files.length > 100, `${files.length} test files found`);

@@ -104,11 +104,11 @@ test("the bakery's link label with a vertical tab is one line of the request", a
   }
 });
 
-test('property: every control character and every line or paragraph separator is cut from a prompt line', () => {
+test('property: every control character, every line or paragraph separator and every space other than the plain space is cut from a prompt line', () => {
   fc.assert(fc.property(fc.integer({ min: 0, max: 0x10ffff }), (cp) => {
     if (cp >= 0xd800 && cp <= 0xdfff) return;
     const c = String.fromCodePoint(cp);
-    const cut = /[\p{Cc}\p{Zl}\p{Zp}]/u.test(c);
+    const cut = /[\p{Cc}\p{Zl}\p{Zp}]|(?! )\p{Zs}/u.test(c);
     assert.equal(promptLine(`a${c}b`).includes(c), !cut, `U+${cp.toString(16).toUpperCase()}`);
   }), { numRuns: 4000 });
   for (const c of ['\0', '\b', '\t', '\x1b', '\x7f', '\u0085', '\u2028', '\u2029']) {

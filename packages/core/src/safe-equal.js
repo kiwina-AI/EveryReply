@@ -1,4 +1,5 @@
 // Constant-time comparison of secrets: the work depends only on the longer length.
+// An empty secret equals nothing, not even another empty one: an unset secret never matches.
 const enc = new TextEncoder();
 
 /** @param {string|null|undefined} a @param {string|null|undefined} b */

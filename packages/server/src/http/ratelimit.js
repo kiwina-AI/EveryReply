@@ -19,6 +19,8 @@ export class Limiter {
     this.now = o.now ?? Date.now;
     /** @type {Map<string, {start:number, count:number, limit:number}>} */
     this.table = new Map();
+    /** The table size past which the next sweep runs. */
+    this.nextSweep = 0;
   }
 
   /** Count one request; returns seconds to wait when over the limit, else 0. */
@@ -46,16 +48,24 @@ export class Limiter {
   /**
    * Over the cap, drop from the oldest end down to nine tenths of it, never a
    * caller over its limit while the table is within twice the cap. A sweep
-   * reads the whole table and runs at most once per tenth of the cap of new
-   * keys, which keeps its cost per new key constant.
+   * reads the whole table; whatever it leaves, the next one waits for a tenth of
+   * the cap of new keys, which keeps its cost per new key constant even when
+   * nothing could be dropped.
    */
   sweep(now, keep = '') {
-    if (this.table.size <= this.maxKeys) return;
+    if (this.table.size <= Math.max(this.maxKeys, this.nextSweep ?? 0)) return;
+    const tenth = Math.max(1, Math.ceil(this.maxKeys / 10));
+    this.drop(now, keep, tenth);
+    this.nextSweep = this.table.size + tenth;
+  }
+
+  /** @param {number} now @param {string} keep @param {number} tenth */
+  drop(now, keep, tenth) {
     // At least one key stays: the one just counted is never swept with the rest.
     const target = Math.max(1, Math.floor(this.maxKeys * 0.9));
     const live = (/** @type {{start:number}} */ w) => now - w.start < this.windowMs;
     // Expired windows go first, then caller keys still under their limit: a caller
-    // already over its limit keeps its count, and flooding the table cannot set it free.
+    // over its limit keeps its count, and flooding the table cannot set it free.
     // Every expired window goes, wherever it sits: a clock that stepped back leaves one behind a live window.
     for (const [k, w] of this.table) if (!live(w)) this.table.delete(k);
     for (const [k, w] of this.table) {
@@ -63,9 +73,11 @@ export class Limiter {
       if (k !== keep && w.count <= w.limit) this.table.delete(k);
     }
     // What is left is callers over their limit. Each cost more requests than its limit to get there, and each
-    // leaves when its window ends; only past twice the cap do the oldest entries of the table go first.
+    // leaves when its window ends; only past twice the cap do the oldest entries of the table go first,
+    // down to a tenth of the cap below twice the cap.
+    if (this.table.size <= this.maxKeys * 2) return;
     for (const [k] of this.table) {
-      if (this.table.size <= this.maxKeys * 2) return;
+      if (this.table.size <= Math.max(this.maxKeys, this.maxKeys * 2 - tenth)) return;
       if (k !== keep) this.table.delete(k);
     }
   }

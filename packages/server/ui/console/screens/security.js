@@ -12,7 +12,7 @@ import { SCREEN, ui, freshUi, editing, check, power, editKeys, typed, periodChan
 import { statusOf, faultLines, whenText } from './security-result.js';
 
 const ANALYTICS = 'https://dash.cloudflare.com/?to=/:account/turnstile';
-const GUIDE = 'https://docs.kiwina.ai/';
+const GUIDE = 'https://github.com/kiwina-AI/EveryReply/wiki/Chat-security';
 const POLL_MS = 20000;
 let poll = 0;
 

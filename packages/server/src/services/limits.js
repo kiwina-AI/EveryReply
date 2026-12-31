@@ -108,7 +108,17 @@ export function writeCeiling(sv, ceiling, log) {
 /** @param {any} sv @param {any} ceiling @param {any} log */
 async function writeCeilingNow(sv, ceiling, log) {
   const seen = await sv.spendStore.settingGet(SEEN_SETTING);
-  const file = await writeConsoleCeiling(sv.spendStore, ceiling);
+  const stored = await sv.spendStore.quotaGet('global');
+  /** @type {Record<string,string>} */
+  let file;
+  try {
+    file = await writeConsoleCeiling(sv.spendStore, ceiling);
+  } catch (err) {
+    // A ceiling half written is put back whole: the stored ceiling and its record as they were.
+    await sv.spendStore.quotaSet('global', stored ?? null);
+    await sv.spendStore.settingSet(SEEN_SETTING, seen ?? null);
+    throw err;
+  }
   const w = await sv.settingsFile.write(file);
   if (w.ok) {
     for (const name of SPEND_NAMES) {

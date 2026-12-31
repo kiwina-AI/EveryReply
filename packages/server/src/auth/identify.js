@@ -46,9 +46,9 @@ export function createIdentify(ctx) {
     const usable = row && !row.revoked_at;
     const ok = await verifyRecord(value.slice(16), usable ? row.key_hash : await dummyKeyRecord());
     if (!usable || !ok) {
-      // The limit given is the one the check above enforces: a network at its allowance is over
-      // its limit in the table, and a flood of other keys cannot sweep its count away.
-      ctx.limiter.hit(failKey, allowance === 0 ? Number.MAX_SAFE_INTEGER : allowance - 1);
+      // The check above enforces the allowance; in the table every failure is over its limit of
+      // none, and a flood of other keys cannot sweep a network's count away at any count.
+      ctx.limiter.hit(failKey, allowance === 0 ? Number.MAX_SAFE_INTEGER : 0);
       return null;
     }
     ctx.store.touchApiKey(row.prefix).catch((err) => req.log.warn({ err: err?.code }, 'api key use not recorded'));

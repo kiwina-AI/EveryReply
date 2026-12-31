@@ -84,6 +84,7 @@ export async function answerQuestion(input, deps) {
   /** The pages the model names for the question, out of the entries given. */
   const pick = async (entries) => {
     const cat = catalogueLines(entries);
+    if (cat.dropped) trace.catalogue_dropped = (trace.catalogue_dropped ?? 0) + cat.dropped;
     const r = await llm.complete({
       system: PICK_SYSTEM, user: `${convo}QUESTION: ${promptLine(question)}\n\nURLS:\n${cat.lines.join('\n')}`,
       schema: PICK_SCHEMA, effort: 'low', maxTokens: 2000, kind: 'pick',
@@ -133,7 +134,8 @@ export async function answerQuestion(input, deps) {
   // than READ_ALL_MAX pages is read entire, the named pages first, where the context budget
   // keeps them: a title that misleads the pick can no longer keep the one page that answers out.
   const listed = visible.filter((e) => typeof e.url === 'string' && e.url.length <= PAGE_URL_MAX);
-  const picked = named.length && listed.length <= READ_ALL_MAX
+  // A pick that names nothing (an empty, a salvaged or a filtered list) reads it whole all the same.
+  const picked = listed.length <= READ_ALL_MAX
     ? [...named, ...listed.map((e) => e.url).filter((u) => !named.includes(u))] : named;
   trace.picked = picked;
   await read(picked);

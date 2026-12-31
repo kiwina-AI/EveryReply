@@ -99,3 +99,15 @@ test('the renderer is configured by the shared settings when a browser setting h
     assert.deepEqual(renderCredentials(b), { account: 'acc0123', token }, `CF_BROWSER_TOKEN written as ${JSON.stringify(written)}`);
   }
 });
+
+test('property: a value written over several lines loses the comment of every line', async () => {
+  const { withoutComment } = await import('../src/config.js');
+  const word = fc.stringMatching(/^[a-z0-9.:/_-]{1,12}$/);
+  const note = fc.stringMatching(/^[a-zA-Z0-9 .,#-]{0,20}$/);
+  fc.assert(fc.property(fc.array(fc.tuple(word, note), { minLength: 2, maxLength: 5 }), (lines) => {
+    const text = lines.map(([w, n]) => `${w} # ${n}`).join('\n');
+    assert.equal(withoutComment(text), lines.map(([w]) => w).join('\n'));
+    assert.ok(!withoutComment(text).includes('#'));
+  }));
+  assert.equal(withoutComment('# note\n# another'), '');
+});

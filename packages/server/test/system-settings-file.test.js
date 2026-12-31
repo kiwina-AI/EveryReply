@@ -46,14 +46,20 @@ test('every line for a name is replaced, comments and placeholders kept in place
   assert.equal(await readFile(f, 'utf8'), '# top\nPUBLIC_URL=https://three.example.com\nLLM_MODEL=m\nOTHER=x\nNEW=n\n');
 });
 
-test('a new file is 0600, an existing file keeps its mode, a link is written through', async () => {
+test('a new file is 0600, an existing file is left readable by its owner alone, a link is written through', async () => {
   const dir = await tempDir();
   const f = join(dir, 'new.env');
   assert.ok((await writeSettingsFile(f, { A: '1' })).ok);
   assert.equal((await stat(f)).mode & 0o777, 0o600);
-  await chmod(f, 0o640);
-  assert.ok((await writeSettingsFile(f, { A: '2' })).ok);
-  assert.equal((await stat(f)).mode & 0o777, 0o640);
+  for (const mode of [0o640, 0o644, 0o666, 0o700, 0o604]) {
+    await chmod(f, mode);
+    assert.ok((await writeSettingsFile(f, { A: String(mode) })).ok);
+    assert.equal((await stat(f)).mode & 0o777, mode & 0o700, mode.toString(8));
+    // A save that changes nothing leaves the file readable by its owner alone all the same.
+    await chmod(f, mode);
+    assert.ok((await writeSettingsFile(f, { A: String(mode) })).ok);
+    assert.equal((await stat(f)).mode & 0o777, mode & 0o700, `unchanged save, ${mode.toString(8)}`);
+  }
   await mkdir(join(dir, 'real'));
   const target = join(dir, 'real', 'target.env');
   await writeFile(target, 'A=1\n');
@@ -62,6 +68,21 @@ test('a new file is 0600, an existing file keeps its mode, a link is written thr
   assert.ok((await writeSettingsFile(link, { A: '3' })).ok);
   assert.ok((await lstat(link)).isSymbolicLink(), 'the link stays a link');
   assert.equal(await readFile(target, 'utf8'), 'A=3\n');
+});
+
+test('a settings file written in place, its folder closed to writing, is left readable by its owner alone', { skip: isRoot ? 'root writes any folder' : false }, async () => {
+  const dir = await tempDir();
+  const sub = join(dir, 'mounted');
+  await mkdir(sub);
+  const f = join(sub, 'settings.env');
+  await writeFile(f, 'A=1\n');
+  await chmod(f, 0o644);
+  await chmod(sub, 0o500);
+  try {
+    assert.ok((await writeSettingsFile(f, { A: '2' })).ok);
+    assert.equal(await readFile(f, 'utf8'), 'A=2\n');
+    assert.equal((await stat(f)).mode & 0o777, 0o600);
+  } finally { await chmod(sub, 0o700); }
 });
 
 test('a read-only settings file is refused and left unchanged', { skip: isRoot ? 'root writes any file' : false }, async () => {

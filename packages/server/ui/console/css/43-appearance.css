@@ -58,7 +58,7 @@
   .apside>h2,.apside>.hint{display:none}
   .apdocktitle{display:block;margin-bottom:6px;color:var(--dim)}
   .appearprev{min-height:0;padding:8px;border-radius:12px;gap:8px;flex-direction:row;align-items:flex-end}
-  .appearprev.left{flex-direction:row-reverse}
+  .appearprev.left{flex-direction:row-reverse;align-items:flex-end}
   .appearprev>.pvpanel{flex:1 1 0;width:auto;min-width:0}
   .pvpanel{max-width:none;border-radius:10px}
   .pvhead{padding:8px 12px;font-size:13px}

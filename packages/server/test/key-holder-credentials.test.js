@@ -127,3 +127,17 @@ test('the rule that takes credentials out of a shown address has one definition,
     assert.ok(/shownAddress/.test(text), `${path} hides an address without the one rule`);
   }
 });
+
+test('property: an address under any name, at any depth of the provider view, loses its user name and password', async () => {
+  const fc = (await import('fast-check')).default;
+  const { withoutUrlCredentials } = await import('../src/routes/llm.js');
+  const name = fc.stringMatching(/^[a-z_]{1,12}$/);
+  const address = fc.constantFrom(`https://${USER}:${SECRET}@llm.bakery.example/v1`, `http://${USER}:${SECRET}@10.0.0.5:8080/`, `//${USER}:${SECRET}@prices.bakery.example/`);
+  const view = fc.letrec((tie) => ({
+    node: fc.oneof({ depthSize: 'small' }, address, fc.constant('plain text'), fc.integer(), fc.array(tie('node'), { maxLength: 3 }), fc.dictionary(name, tie('node'), { maxKeys: 3 })),
+  })).node;
+  fc.assert(fc.property(fc.dictionary(name, view, { maxKeys: 4 }), (v) => {
+    const out = JSON.stringify(withoutUrlCredentials(v));
+    assert.ok(!out.includes(SECRET) && !out.includes(`${USER}:`), out);
+  }), { numRuns: 300 });
+});

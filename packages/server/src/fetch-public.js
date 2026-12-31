@@ -75,7 +75,11 @@ export function decodedBody(encoding, res) {
     throw new ReadError(READ_CODES.UNSUPPORTED_ENCODING, { detail: 'unsupported content encoding' });
   }
   const decoder = WIRE_DECODERS[names[0]]();
-  res.on('error', (err) => decoder.destroy(err));
+  // A failure of the connection itself is reported as that failure, as it is for an uncompressed body;
+  // only what the decoder itself refuses is a corrupt body.
+  /** @type {Error|null} */
+  let transport = null;
+  res.on('error', (err) => { transport = err; decoder.destroy(err); });
   // An empty body sent with an encoding is an empty body, not a corrupt one.
   let wire = 0;
   res.on('data', (c) => { wire += c.length; });
@@ -85,6 +89,7 @@ export function decodedBody(encoding, res) {
       for await (const c of decoder) yield c;
     } catch (err) {
       if (err instanceof ReadError || err?.name === 'AbortError') throw err;
+      if (transport) throw transport;
       if (wire === 0) return;
       throw new ReadError(READ_CODES.CORRUPT_BODY, { detail: 'corrupt compressed body' });
     } finally {

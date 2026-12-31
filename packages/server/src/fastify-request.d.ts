@@ -6,6 +6,7 @@ declare module 'fastify' {
     erPath: string;
     erCaller: any;
     erClientIp?: string;
+    erUploadSite?: any;
   }
   interface FastifyInstance {
     erConfig: any;

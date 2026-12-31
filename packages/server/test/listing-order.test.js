@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import pg from 'pg';
+import { ensurePgcrypto } from './helpers/pg-extension.js';
 import { JsonStore } from '../src/store/json-store.js';
 import { PgStore } from '../src/store/pg-store.js';
 import { STORE_METHODS } from '../src/store/interface.js';
@@ -100,7 +101,7 @@ async function freshStores() {
     const schema = 'qa_' + randomBytes(6).toString('hex');
     const admin = new pg.Client({ connectionString: DB });
     await admin.connect();
-    try { await admin.query(`CREATE SCHEMA ${schema}`); } finally { await admin.end(); }
+    try { await ensurePgcrypto(admin); await admin.query(`CREATE SCHEMA ${schema}`); } finally { await admin.end(); }
     schemas.push(schema);
     const pgs = new PgStore({ pool: { connectionString: DB, options: `-c search_path=${schema}`, max: 6 }, now: clock, menuSize: 4 });
     await pgs.init();

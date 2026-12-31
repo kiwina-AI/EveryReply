@@ -180,11 +180,12 @@ export function inertMarkers(s) {
 
 /**
  * Text from outside put on one line of a model request: line separators of every
- * kind become spaces and no marker can form, so it writes no line of its own.
+ * kind become spaces, every other space is the plain space, and no marker can
+ * form, so it writes no line of its own.
  * @param {unknown} s
  */
 export function promptLine(s) {
-  return inertMarkers(String(s ?? '').replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, ' '));
+  return inertMarkers(String(s ?? '').replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, ' ').replace(/(?! )\p{Zs}/gu, ' '));
 }
 
 export const CONTENT_BEGIN = '<<<BEGIN PAGE CONTENT>>>';

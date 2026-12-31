@@ -80,3 +80,11 @@ test('property: an order to act leans only on links the delivered answer still h
     if (/book a table today/i.test(out)) assert.ok(hasLink, out);
   }));
 });
+
+test('property: a lead-in taken off never re-cases a name that has a capital of its own', () => {
+  fc.assert(fc.property(fc.constantFrom('eBay', 'iPhone', 'iOS', 'macOS', 'pH', 'mRNA', "o'Neill's"), fc.constantFrom('The page says that ', 'The site mentions that '), (name, lead) => {
+    const r = checkVoice(`${lead}${name} is sold here.`);
+    assert.ok(r.text.startsWith(`${name} is sold here.`), r.text);
+  }));
+  assert.ok(checkVoice('The page says that bread is baked daily.').text.startsWith('Bread is baked daily.'));
+});

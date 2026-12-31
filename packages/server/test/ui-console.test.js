@@ -50,7 +50,9 @@ test('static map serves only console files and refuses escapes', () => {
   assert.ok(consoleStatic('/vendor/lit-html/lit-html.js'));
   for (const v of ['/vendor/pell/pell.min.js', '/vendor/turndown/turndown.browser.es.js', '/vendor/coloris/esm/coloris.js', '/vendor/coloris/coloris.css',
     '/core/src/answer-links.js', '/core/src/escape.js']) assert.ok(consoleStatic(v), v);
-  for (const bad of ['/ui/serve.js', '/ui/../serve.js', '/ui/console/../../serve.js', '/core/src/config.js', '/vendor/lit-html/package.json', '/ui/%2e%2e/x.js']) {
+  // The lit-html mount is the package's own folder: no other package's script is served under it.
+  for (const bad of ['/ui/serve.js', '/ui/../serve.js', '/ui/console/../../serve.js', '/core/src/config.js', '/vendor/lit-html/package.json', '/ui/%2e%2e/x.js',
+    '/vendor/lit-html/lit-html/lit-html.js', '/vendor/lit-html/pg/lib/utils.js', '/vendor/lit-html/fastify/fastify.js', '/vendor/lit-html/pell/dist/pell.min.js']) {
     assert.equal(consoleStatic(bad), null, bad);
   }
 });
@@ -144,4 +146,12 @@ test('a setting-name phrase is looked up only through the one helper that falls 
   const p = /console\.setting-name\.'/;
   assert.ok(p.test("t('console.setting-name.' + n)"));
   assert.deepEqual(lines(browserJs, p, (f) => f.path === 'console/lib/setting-name.js'), []);
+});
+
+test('a package folder is found whichever file its export conditions resolve to', async () => {
+  const { packageDir } = await import('../ui/serve.js');
+  for (const name of ['lit-html', 'fast-check', 'pg']) {
+    const d = packageDir(name);
+    assert.equal(JSON.parse(readFileSync(join(d, 'package.json'), 'utf8')).name, name, d);
+  }
 });

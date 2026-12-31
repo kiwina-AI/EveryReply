@@ -9,8 +9,22 @@ import { t } from '../../core/src/strings.js';
 
 const UI = dirname(fileURLToPath(import.meta.url));
 const CORE = join(UI, '..', '..', 'core');
-const LIT = join(dirname(fileURLToPath(import.meta.resolve('lit-html'))), '..');
-const NODE_MODULES = join(LIT, '..');
+/**
+ * The folder of an installed package: the nearest folder above its resolved entry whose package.json
+ * names it, whichever file the package's export conditions resolve to.
+ * @param {string} name
+ */
+export function packageDir(name) {
+  for (let d = dirname(fileURLToPath(import.meta.resolve(name))); d !== dirname(d); d = dirname(d)) {
+    let own = null;
+    try { own = JSON.parse(readFileSync(join(d, 'package.json'), 'utf8')).name; } catch { /* no package.json in this folder */ }
+    if (own === name) return d;
+  }
+  throw new Error(`serve: the folder of ${name} was not found`);
+}
+
+const LIT = packageDir('lit-html');
+const NODE_MODULES = dirname(LIT);
 const CSS = readdirSync(join(UI, 'console', 'css')).filter((f) => f.endsWith('.css')).sort();
 
 

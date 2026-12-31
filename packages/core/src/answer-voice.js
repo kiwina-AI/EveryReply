@@ -41,7 +41,9 @@ export function sentences(text) {
   return text.match(/(?:[^\n.!?]|[.!?]+(?![.!?\s]|$))*(?:[.!?]+(?=\s|$)|\n|$)[^\S\n]*\n*/g)?.filter((s) => s !== '') ?? [];
 }
 
-const upper = (s) => s.replace(/^(\s*)(\p{Ll})/u, (_, sp, c) => sp + c.toUpperCase());
+// The sentence's new first word gets a capital, unless the word already has one of its own:
+// "eBay" and "iPhone" are names, and keep the case they were written in.
+const upper = (s) => s.replace(/^(\s*)(\p{Ll})(?![\p{L}\p{N}'’-]*\p{Lu})/u, (_, sp, c) => sp + c.toUpperCase());
 
 const fold = (s) => s.toLowerCase().replace(/\s+/g, ' ').trim();
 

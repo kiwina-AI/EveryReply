@@ -12,11 +12,12 @@ import { createSiteLocks } from '../sites/site-write.js';
 
 const { withSiteLock: inTurn } = createSiteLocks();
 
-/** Every base_url of a view with any user name and password taken out. @param {any} v */
+/** Every address of a view, under any name, with any user name and password taken out. @param {any} v */
 export function withoutUrlCredentials(v) {
+  if (typeof v === 'string') return /^[a-z][a-z0-9+.-]*:\/\/|^\/\//i.test(v) ? shownAddress(v) : v;
   if (Array.isArray(v)) return v.map(withoutUrlCredentials);
   if (!v || typeof v !== 'object') return v;
-  return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'base_url' ? shownAddress(x) : withoutUrlCredentials(x)]));
+  return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, withoutUrlCredentials(x)]));
 }
 
 export function routes(ctx) {

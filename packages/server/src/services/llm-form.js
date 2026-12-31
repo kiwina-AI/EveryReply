@@ -66,6 +66,16 @@ function keyValue(s, next, side) {
   return keyKept(s, storedSide(next, side)) ? undefined : '';
 }
 
+/**
+ * The server address to write for a side, or undefined to leave the stored one: compat writes the
+ * address sent; another provider keeps an address configured for that same provider, and an address
+ * set for a different provider is cleared, never sent to the new provider with its key.
+ */
+function baseUrlValue(s, next, side) {
+  if (s.provider === 'compat') return s.base_url;
+  return formSide(next, side).provider === s.provider ? undefined : '';
+}
+
 /** The five backup names for a sent backup: all blank when off, or when its key was removed while CF_API_TOKEN would stand in. */
 function backupValues(b, next) {
   const key = b.enabled ? keyValue(b, next, 'backup') : '';
@@ -75,7 +85,7 @@ function backupValues(b, next) {
   }
   return {
     LLM_FALLBACK_PROVIDER: b.provider, LLM_FALLBACK_MODEL: b.model,
-    LLM_FALLBACK_BASE_URL: b.provider === 'compat' ? b.base_url : '',
+    LLM_FALLBACK_BASE_URL: baseUrlValue(b, next, 'backup'),
     LLM_FALLBACK_CF_ACCOUNT_ID: b.provider === 'cloudflare' ? b.cf_account_id : '',
     LLM_FALLBACK_API_KEY: key,
   };
@@ -94,7 +104,7 @@ export function planSave(body, next) {
   if (errors.length) return { ok: false, errors };
   /** @type {Record<string,string|undefined>} */
   const want = {
-    LLM_PROVIDER: p.provider, LLM_MODEL: p.model, LLM_BASE_URL: p.provider === 'compat' ? p.base_url : '',
+    LLM_PROVIDER: p.provider, LLM_MODEL: p.model, LLM_BASE_URL: baseUrlValue(p, next, 'primary'),
     LLM_API_KEY: keyValue(p, next, 'primary'),
   };
   if (p.provider === 'cloudflare') want.CF_ACCOUNT_ID = p.cf_account_id;

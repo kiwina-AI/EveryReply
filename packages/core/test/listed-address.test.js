@@ -53,3 +53,16 @@ test('a page with no collision is still listed in its readable form', () => {
   const { lines } = catalogueLines([{ url: `${HOST}/caf%C3%A9`, title: 'Café', slug: 'cafe' }]);
   assert.equal(addressOf(lines[0]), `${HOST}/café`, 'the readable form is not listed');
 });
+
+test('property: the page list the pick is shown stays within its budget, however many and however long the addresses', async () => {
+  const { CATALOGUE_BUDGET } = await import('../src/answer-context.js');
+  const fc = (await import('fast-check')).default;
+  fc.assert(fc.property(fc.integer({ min: 1, max: 5000 }), fc.integer({ min: 1, max: 2000 }), fc.integer({ min: 0, max: 300 }), (n, pathLen, titleLen) => {
+    const visible = Array.from({ length: n }, (_, i) => ({ url: `${HOST}/${i}-${'p'.repeat(pathLen)}`, title: 't'.repeat(titleLen) }));
+    const { lines, dropped } = catalogueLines(visible);
+    assert.ok(lines.join('\n').length <= CATALOGUE_BUDGET, `${n} pages`);
+    assert.equal(lines.length + dropped, n);
+    assert.ok(lines.length > 0, 'the first page is always shown');
+    assert.ok(lines[0].startsWith(`${HOST}/0-`), 'the first entries are the ones shown');
+  }), { numRuns: 40 });
+});

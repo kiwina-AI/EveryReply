@@ -30,6 +30,7 @@ function flush(k) {
   if (!job) return;
   pending.delete(k);
   const { scope, screen, field, value, save, normalise } = job;
+  // A save that fails in any way, a thrown value with no name included, never stops the saves queued after it.
   queue = queue.then(async () => {
     let last;
     scope.paint((s) => { last = slot(s, screen).saved?.[field]; });
@@ -48,10 +49,10 @@ function flush(k) {
       });
       setTimeout(() => scope.paint((s) => { slot(s, screen).justsaved[field] = false; }), 1200);
     } catch (err) {
-      if (err.name === 'AbortError') return;
-      scope.paint((s) => { slot(s, screen).notes[field] = { text: t('console.common.blur-save.not-saved', { error: err.message }), tone: 'bad' }; });
+      if (err?.name === 'AbortError') return;
+      scope.paint((s) => { slot(s, screen).notes[field] = { text: t('console.common.blur-save.not-saved', { error: err?.message ?? String(err) }), tone: 'bad' }; });
     }
-  });
+  }).catch(() => undefined);
 }
 
 /**

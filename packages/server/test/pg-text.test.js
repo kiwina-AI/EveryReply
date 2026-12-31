@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import fc from 'fast-check';
 import pg from 'pg';
+import { ensurePgcrypto } from './helpers/pg-extension.js';
 import { pgParams, jsonParam } from '../src/store/pg-text.js';
 import { PgStore } from '../src/store/pg-store.js';
 
@@ -28,6 +29,7 @@ test('Postgres stores a site, a curated answer and a conversation whose text hol
   const schema = 'nul_' + randomBytes(6).toString('hex');
   const admin = new pg.Client({ connectionString: DB });
   await admin.connect();
+  await ensurePgcrypto(admin);
   await admin.query(`CREATE SCHEMA ${schema}`);
   const s = new PgStore({ pool: { connectionString: DB, options: `-c search_path=${schema}`, max: 2 } });
   try {

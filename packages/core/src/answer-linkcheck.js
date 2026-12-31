@@ -4,7 +4,7 @@
 // otherwise removed (a link keeps its label; a bare address goes entirely).
 // Links and addresses are read by answer-tokens.js, the renderer's reader.
 
-import { tokenize, encodeAddress, normalizeAnswerText } from './answer-tokens.js';
+import { tokenize, encodeAddress, normalizeAnswerText, URL_MAX } from './answer-tokens.js';
 
 const REPAIR_DISTANCE = 3;
 /** Near-match repairs one answer may attempt, over all its passes; past them, only an exact address is kept. */
@@ -129,7 +129,8 @@ export function settle(s, allowed, byForm, budget) {
  * @returns {{text:string, rewritten:{from:string, to:string}[], dropped:number}}
  */
 export function checkLinks(text, allowedUrls, budget = { left: REPAIR_ATTEMPTS_MAX, chars: REPAIR_WORK_MAX }) {
-  const allowed = new Set(allowedUrls);
+  // An address the renderer cannot make a link of, once encoded, is not offered: the check and the renderer agree.
+  const allowed = new Set([...allowedUrls].filter((u) => typeof u === 'string' && encodeAddress(u).length <= URL_MAX));
   const byForm = new Map([...allowed].map((u) => [encodeAddress(u), u]));
   const rewritten = [];
   let dropped = 0;

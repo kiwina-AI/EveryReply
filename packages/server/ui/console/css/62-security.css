@@ -156,7 +156,7 @@
 }
 @media(max-width:670px){
   .slayout{--pad:18px;--gap:14px}
-  .slayout .card{border-radius:14px}
+  .slayout .card{border-radius:14px;padding:0}
   .status{padding:15px var(--pad)}
   .status h2{font-size:18px}
   .headicon svg{width:21px;height:21px}
@@ -169,6 +169,8 @@
   .slayout input{font-size:16px;min-height:44px;border-radius:8px}
   .srow{margin-top:19px;gap:10px}
   .srow>.sbutton{font-size:14.5px;padding:0 14px;flex-grow:1}
+  .sdialog .srow{gap:8px}
+  .sdialog .srow .sbutton{font-size:14px;padding:0 15px}
   #ts-formactions .primary{flex-grow:2}
   .slayout .shint,.slayout .field-error{font-size:13px;line-height:1.45;margin-top:7px}
   .slayout .period,.slayout .about{padding:18px var(--pad)}
@@ -178,10 +180,12 @@
   .case{margin-top:16px}
   .snotice{padding:14px}
   .slayout .snotice p{font-size:14px}
+  .slayout .snotice .tech p{font-size:13px}
   .snotice .srow{gap:7px;margin-top:12px}
   .snotice .srow>.sbutton{font-size:13.5px;padding:0 10px}
   .sswitch{min-height:30px;gap:7px;font-size:14px}
   #ts-saved dl>div{flex-wrap:wrap;gap:4px;padding:8px 0}
+  #ts-saved.matched dl>div{padding:0}
   #ts-saved dt{min-width:85px}
   #ts-feedback.normal,#ts-feedback.ok{min-height:78px}
   .guide{min-height:39px;padding:0;flex-basis:100%}

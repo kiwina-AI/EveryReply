@@ -2,9 +2,11 @@
 // takes, so that no test file's creation races a migration in another file.
 import { LOCK_KEY } from '../../src/store/pg-schema.js';
 
-/** @param {import('pg').Pool} pool */
+/** Every test file runs this before it creates a schema. @param {import('pg').Pool|import('pg').Client} pool */
 export async function ensurePgcrypto(pool) {
-  const client = await pool.connect();
+  // A client is used as it is; a pool lends one.
+  const lent = 'totalCount' in pool;
+  const client = lent ? await /** @type {import('pg').Pool} */ (pool).connect() : /** @type {any} */ (pool);
   try {
     await client.query('BEGIN');
     await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [LOCK_KEY]);
@@ -14,6 +16,6 @@ export async function ensurePgcrypto(pool) {
     await client.query('ROLLBACK').catch(() => undefined); // the connection itself failed
     throw err;
   } finally {
-    client.release();
+    if (lent) client.release();
   }
 }

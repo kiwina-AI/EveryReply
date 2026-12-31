@@ -90,10 +90,13 @@ export function emailsIn(text) {
 
 /** A host written from www. without a scheme, with its path: never part of a longer word. */
 const WWW = /(?<![\p{L}\p{N}_.@/-])www\.[^\s<>()[\]"']+/giu;
+/** The host of a www. address names a domain: labels of letters, digits and hyphens, and a top level of letters. */
+const WEB_HOST = /^www\.(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?\.)*\p{L}{2,}(?=[/?#:]|$)/iu;
 
 /** The spans of the web addresses written without a scheme (www.bakery.example/02079460123): web addresses too, on both sides. @param {string} s */
 function wwwSpans(s) {
-  return [...s.matchAll(WWW)].map((m) => [m.index, m.index + m[0].length]);
+  // Only a host a browser would open is a web address: www.020-7946-0999 is a number written after www.
+  return [...s.matchAll(WWW)].filter((m) => WEB_HOST.test(m[0])).map((m) => [m.index, m.index + m[0].length]);
 }
 
 /** The text with every web address blanked, positions kept. @param {string} s */
@@ -119,7 +122,8 @@ function withoutWebAddresses(s) {
  */
 /** Characters with no appearance of their own. */
 const INVISIBLE = /[\p{Cf}\p{Default_Ignorable_Code_Point}]/gu;
-// A control character reads as nothing between two digits, and a tab or a form feed reads as a space; line breaks stay.
+// A control character reads as nothing between two digits, and a tab or a form feed reads as a space; line breaks stay:
+// \n, \r and U+0085 (NEL, the next-line control) each end a line, and a number split across two lines is two numbers.
 const CONTROL = /[\0-\x08\x0e-\x1f\x7f-\x84\x86-\x9f]/g;
 const BLANK = /[\t\v\f]/g;
 

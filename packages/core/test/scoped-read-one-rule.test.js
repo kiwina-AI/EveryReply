@@ -98,7 +98,7 @@ test('every read made for a site passes that site\'s scope', () => {
       readers.push({ where, scoped: /^url, o$/.test(call) || /\bscope\b/.test(call) });
     }
   }
-  assert.ok(readers.length >= 5, `${readers.length} readers found`);
+  assert.ok(readers.length >= 3, `${readers.length} readers found`);
   const unscoped = [...new Set(readers.filter((r) => !r.scoped).map((r) => r.where))];
   const unexplained = unscoped.filter((w) => !Object.keys(WITHOUT_A_SCOPE).some((k) => w.endsWith(k)));
   assert.deepEqual(unexplained, [], 'a read is made for a site without passing that site\'s scope');

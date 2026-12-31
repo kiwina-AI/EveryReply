@@ -104,3 +104,20 @@ test('every pending save is carried out through the scope a change of site does 
   }
   assert.deepEqual(bad, [], 'a console module holds pending saves of its own beside the one mechanism');
 });
+
+test('a save that throws anything, a value with no name included, never stops the saves after it', async () => {
+  page();
+  recorder();
+  const { setCurrent } = await import('../../../packages/server/ui/console/lib/site.js');
+  const { autosave } = await import('../../../packages/server/ui/console/lib/autosave.js');
+  setCurrent(BAKERY);
+  const saved = [];
+  for (const thrown of [null, undefined, 'a string', 42]) {
+    const bad = autosave('appearance', 'title', async () => { throw thrown; });
+    bad.change(/** @type {any} */ ({ target: { type: 'text', value: `bad ${String(thrown)}` } }));
+  }
+  const good = autosave('appearance', 'greeting', async (_scope, value) => { saved.push(value); });
+  good.change(/** @type {any} */ ({ target: { type: 'text', value: 'Fresh bread from six.' } }));
+  await new Promise((r) => setTimeout(r, 50));
+  assert.deepEqual(saved, ['Fresh bread from six.'], 'a failed save stopped every save queued after it');
+});

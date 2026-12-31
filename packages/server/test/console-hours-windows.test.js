@@ -12,3 +12,27 @@ test('an unchanged day saves all its windows; a changed day saves the one shown'
   h.days[1].end = '18:00';
   assert.deepEqual(draftWindows(h), [{ day: 1, start: '13:00', end: '18:00' }, windows[2]]);
 });
+
+test('property: a day whose end is not after its start never stops a save of answering around the clock, and is never sent', async () => {
+  const fc = (await import('fast-check')).default;
+  const { invalid } = await import('../ui/console/screens/hours-rules.js');
+  const { TIMES } = await import('../ui/console/screens/hours-time.js');
+  const t = (k) => k;
+  fc.assert(fc.property(fc.integer({ min: 0, max: 6 }), fc.constantFrom(...TIMES), (day, at) => {
+    const h = draftFrom({ site_url: 'https://www.bakery.example/', hours: { mode: 'schedule', tz: 'UTC', windows: [{ day: 3, start: '09:00', end: '17:00' }] } });
+    h.days[day].on = true; h.days[day].start = at; h.days[day].end = at;
+    assert.notEqual(invalid(h, t), '', 'a schedule in force is judged');
+    h.mode = 'always';
+    assert.equal(invalid(h, t), '');
+    assert.ok(draftWindows(h).every((w) => w.end > w.start), JSON.stringify(draftWindows(h)));
+  }));
+});
+
+test('every start time offered leaves a later time to end at', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../ui/console/screens/hours.js', import.meta.url), 'utf8');
+  assert.match(src, /const STARTS = TIMES\.slice\(0, -1\);/);
+  assert.match(src, /times\(withTime\(STARTS, day\.start\)/, 'the start list is not the list of starts that leave an end');
+  const { TIMES } = await import('../ui/console/screens/hours-time.js');
+  for (const s of TIMES.slice(0, -1)) assert.ok(TIMES.some((e) => e > s), s);
+});

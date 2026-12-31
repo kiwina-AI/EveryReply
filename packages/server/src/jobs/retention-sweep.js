@@ -1,11 +1,13 @@
 // The retention sweep, every PURGE_INTERVAL_MS (first run one interval after
 // start): turns past each site's retention with their files, then the
 // daily visitor, unverified and Turnstile counters older than two days,
+// the Try log past its 30 days whether or not the Try feature is installed,
 // then the Try feature's own housekeeping when installed.
 import { nowMs as clockMs } from '../util/clock.js';
 import { dayPeriod } from '../../../core/src/spend-store.js';
 import { unlinkAfter } from '../util/unlink-after.js';
 import { sitesOf } from '../sites/index.js';
+import { LOG_DAYS } from '../../../core/src/try/limits.js';
 
 export const PRUNED_PREFIXES = Object.freeze(['visitor:', 'unverified:', 'turnstile:']);
 const DAY_MS = 86400000;
@@ -18,7 +20,9 @@ export async function retentionSweep(ctx, log, nowMs = clockMs(ctx)) {
   const before = dayPeriod(nowMs - 2 * DAY_MS);
   let counters = 0;
   for (const p of PRUNED_PREFIXES) counters += await ctx.store.pruneUsage(p, before);
-  if (r.purged || unlinked || counters) log.info({ purged: r.purged, files: unlinked, counters }, 'retention sweep');
+  // A Try log row holds a visitor's question and its answer: it goes at 30 days even where the Try feature was removed.
+  const tryLog = await ctx.store.pruneTryLog(new Date(nowMs - LOG_DAYS * DAY_MS));
+  if (r.purged || unlinked || counters || tryLog) log.info({ purged: r.purged, files: unlinked, counters, try_log: tryLog }, 'retention sweep');
   if (typeof ctx.tryFeature?.housekeeping === 'function') await ctx.tryFeature.housekeeping(nowMs);
   return { purged: r.purged, files: unlinked, counters };
 }

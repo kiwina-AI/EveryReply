@@ -92,6 +92,7 @@ button,a,[role=button],label,input,select,summary{touch-action:manipulation}
   td.acts{display:flex;flex-wrap:wrap;gap:8px}
   td.acts>*{min-width:110px}
   .card{padding:14px}
+  .card.flush{padding:0}
   input.grow{min-width:0}
   .row>*{flex:1 1 auto}
   .row>.pill{flex:none}

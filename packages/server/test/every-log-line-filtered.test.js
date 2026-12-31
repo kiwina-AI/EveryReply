@@ -24,7 +24,8 @@ async function installation(env = {}) {
   const lines = [];
   const stream = new Writable({ write(chunk, _e, cb) { lines.push(String(chunk)); cb(); } });
   const ctx = await createContext({ NODE_TEST_CONTEXT: '1', PORT: '0', JSON_STORE_PATH: join(dir, 'store.json'), ...env }, { stderr: () => {} });
-  const app = await buildApp(ctx, { routeModules: [], logger: { level: 'info', stream } });
+  // The logger is configured as the server configures it, with its credential filter.
+  const app = await buildApp(ctx, { routeModules: [], logger: { level: 'info', serializers: LOG_SERIALIZERS, stream } });
   return { app, ctx, lines, log: () => lines.join('\n'),
     close: async () => { await app.close(); await ctx.store.close(); await rm(dir, { recursive: true, force: true }); } };
 }
@@ -88,4 +89,22 @@ test('no module writes a path to the log by a filter of its own', async () => {
   };
   await walk(join(ROOT, 'packages/server/src'));
   assert.deepEqual(bad, [], 'a module writes a request address to the log under a name the logger does not filter');
+});
+
+test('the server configures its logger with the credential filter', async () => {
+  const text = await readFile(join(ROOT, 'packages/server/src/server.js'), 'utf8');
+  assert.match(text, /serializers: LOG_SERIALIZERS/);
+});
+
+test('a credential typed into the Host header or the method of a request is in no log line', async () => {
+  const i = await installation();
+  try {
+    for (const url of ['/', '/api/health', `/api/tenants/${SITE_ID}/settings`]) {
+      i.lines.length = 0;
+      await i.app.inject({ method: 'GET', url, headers: { host: `${KEY}.bakery.example` } });
+      assert.ok(i.lines.length > 0, 'the request is written to the log');
+      assert.ok(!i.log().toLowerCase().includes(KEY.toLowerCase()), `the key is in a log line of the Host header: ${i.log().slice(-300)}`);
+    }
+    assert.ok(!JSON.stringify(LOG_SERIALIZERS.method(`${KEY}`)).includes(KEY), 'the logger leaves a credential in a method');
+  } finally { await i.close(); }
 });

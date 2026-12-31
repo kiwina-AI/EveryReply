@@ -1,12 +1,12 @@
 // The logger's own credential filter: every field that carries the text of a
 // failure (an error, its message, its cause) or a value a caller typed (a name,
-// an e-mail address, a key or its prefix) passes through withoutKeys on its way
+// an e-mail address, a key or its prefix, the Host header and the method of a request) passes through withoutKeys on its way
 // to the log, whoever wrote the log line.
 import { withoutKeys } from '../../../core/src/text.js';
 import { isId } from '../../../core/src/ids.js';
 import { redactPath } from './log-redact.js';
 
-const TEXT_FIELDS = Object.freeze(['err', 'error', 'message', 'cause', 'name', 'email', 'key', 'prefix']);
+const TEXT_FIELDS = Object.freeze(['err', 'error', 'message', 'cause', 'name', 'email', 'key', 'prefix', 'host', 'method']);
 
 /** One failure field made safe to log. @param {unknown} v */
 function scrub(v) {

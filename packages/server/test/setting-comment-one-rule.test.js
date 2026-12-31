@@ -17,7 +17,8 @@ const MEASURED = Object.freeze({
 });
 
 const OWNS_THE_RULE = 'packages/core/src/config.js';
-const BY_HAND = /\.replace\(\/[^/]*#\.\*\$\//;
+// A comment is taken off by a replace whose pattern runs from a hash mark to the end of the text or of a line.
+const BY_HAND = /\.replace\(\/[^/\n]*#(?:\.\*|\[\^\\r\\n\]\*)/;
 
 test('no module takes a trailing comment off a setting by a rule of its own', () => {
   const files = [...sourceFiles({ sub: 'src' }), ...sourceFiles({ sub: 'ui' })];

@@ -17,6 +17,8 @@ export const PICK_MAX = 3;
 export const READ_ALL_MAX = 2 * PICK_MAX;
 export const LINKS_CONSIDERED = 30;
 export const LINKS_BUDGET = 4000;
+/** The characters of the page list the pick is shown: a website of thousands of long addresses stays one bounded prompt. */
+export const CATALOGUE_BUDGET = 120_000;
 export const LINK_LABEL_MAX = 120;
 export const BLOCK_SEPARATOR = '\n\n---\n\n';
 const HEBREW = /[֐-׿]/;
@@ -71,14 +73,14 @@ function decoded(url) {
  * the title or the slug; and the map back to real addresses.
  * @param {{url:string, title?:string, slug?:string}[]} visible
  */
-export function catalogueLines(visible) {
+export function catalogueLines(visible, budget = CATALOGUE_BUDGET) {
   /** @type {Map<string, string>} */
   const back = new Map();
   // A stored catalogue from before the bound may hold a longer address: it is never listed.
   const listed = visible.filter((e) => typeof e.url === 'string' && e.url.length <= PAGE_URL_MAX);
   // A real address always names its own page; a decoded form names the first page that decodes to it.
   for (const e of listed) back.set(e.url, e.url);
-  const lines = listed.map((e) => {
+  const all = listed.map((e) => {
     const d = decoded(e.url);
     // The decoded address as the line shows it (a control character is shown as a space) names its page too.
     const shown = promptLine(d);
@@ -91,7 +93,10 @@ export function catalogueLines(visible) {
     if (!back.has(line)) back.set(line, e.url);
     return line;
   });
-  return { lines, back };
+  // The list is cut at the budget in the order given: the entries first in the catalogue are shown.
+  const lines = [];
+  for (let i = 0, used = 0; i < all.length && used + all[i].length + 1 <= budget; i++) { used += all[i].length + 1; lines.push(all[i]); }
+  return { lines, back, dropped: all.length - lines.length };
 }
 
 /**

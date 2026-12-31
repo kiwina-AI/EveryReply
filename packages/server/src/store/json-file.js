@@ -113,12 +113,17 @@ export class FlushQueue {
     this.chain = Promise.resolve();
     /** @type {Promise<void>|null} */
     this.pending = null;
+    /** Moves on once a failed write has reloaded the state: a write asked for before then carries a change the reload took away. */
+    this.epoch = 0;
   }
 
   /** Resolves once every change made before the call is on disk. */
   flush() {
     if (this.pending) return this.pending;
+    const epoch = this.epoch;
     const run = this.chain.then(async () => {
+      // A write asked for before a failed write finished reloading is never reported as done: its change is gone.
+      if (epoch !== this.epoch) throw new Error('JSON store: changes discarded after a failed write');
       if (this.pending === run) this.pending = null;
       else throw new Error('JSON store: changes discarded after a failed write');
       const text = JSON.stringify(this.o.getState(), null, 2) + '\n';
@@ -126,7 +131,13 @@ export class FlushQueue {
         await (this.o.write ?? writeAtomic)(this.o.path, text, { mode: 0o600, forceMode: true, syncDir: true });
       } catch (err) {
         this.pending = null;
-        await this.o.reload();
+        try {
+          await this.o.reload();
+        } finally {
+          // Every write asked for until now, during the reload included, fails; the next one starts afresh.
+          this.epoch += 1;
+          this.pending = null;
+        }
         throw err;
       }
     });
