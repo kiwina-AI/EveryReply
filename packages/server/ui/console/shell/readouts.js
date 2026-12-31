@@ -2,13 +2,15 @@
 // link to; nothing here is computed from a separate request.
 import { currentSite } from '../lib/store.js';
 import { keyMissing } from '../lib/llm.js';
+import { primaryFailing } from '../lib/llm-health.js';
 import { providerGaps } from '../../../core/src/provider-gaps.js';
 import { t } from '../lib/t.js';
 
 /** Turnstile phase from GET /api/turnstile: on | pending | blocked | off. */
 export function tsPhase(d) {
   if (!d || !d.enabled) return 'off';
-  if (d.blocking) return 'blocked';
+  // A muted fault is not shown as blocking here, as the Overview and the Chat security screen do not show it.
+  if (d.blocking && !d.muted) return 'blocked';
   if (!d.proved_at) return 'pending';
   return 'on';
 }
@@ -19,7 +21,7 @@ export function modelChip(s) {
   if (!l) return null;
   const p = l.primary || {};
   const configured = !keyMissing(p) && !(p.missing || []).length;
-  const dead = l.last_failure_kind && l.last_answer_role !== 'primary';
+  const dead = primaryFailing(l) !== null;
   const cls = !configured || dead ? 'down' : '';
   const model = configured && p.model && p.model !== '(provider default)' ? t('console.shell.model-chip.model', { model: p.model })
     : t('console.shell.model-chip.not-configured');

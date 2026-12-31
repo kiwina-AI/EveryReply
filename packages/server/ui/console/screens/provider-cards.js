@@ -3,6 +3,7 @@ import { html, nothing } from '../lib/lit.js';
 import { t } from '../lib/t.js';
 import { settingName } from '../lib/setting-name.js';
 import { keyMissing } from '../lib/llm.js';
+import { primaryFailing } from '../lib/llm-health.js';
 import { noteView } from '../lib/screen.js';
 
 const listOf = (names) => names.map(settingName).join(', ');
@@ -14,8 +15,8 @@ function primaryCard(l) {
   let hint = '';
   if (keyMissing(p)) { state = ['bad', 'no-key']; hint = t('console.provider.primary.error.no-key'); } else if (missing.length) {
     state = ['bad', 'not-answering']; hint = t('console.provider.primary.error.missing', { settings: listOf(missing) });
-  } else if (l.last_failure_kind && l.last_answer_role !== 'primary') {
-    state = ['warn', 'unavailable']; hint = t('console.provider.failure.primary.' + l.last_failure_kind);
+  } else if (primaryFailing(l)) {
+    state = ['warn', 'unavailable']; hint = t('console.provider.failure.primary.' + primaryFailing(l));
   }
   const model = p.model && p.model !== '(provider default)' ? p.model : '';
   return { cls: state[0], border: state[0] === 'bad' ? 'var(--bad)' : state[0] === 'warn' ? 'var(--warn-line)' : '',

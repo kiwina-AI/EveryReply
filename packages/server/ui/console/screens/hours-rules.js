@@ -60,7 +60,8 @@ export function invalid(h, t) {
 
 /**
  * The windows a draft saves: a day whose shown window is unchanged keeps every
- * window stored for it; a changed day saves the one window shown.
+ * window stored for it; a changed day keeps every other window stored for it and
+ * saves the shown window as now set, never losing a window the page does not show.
  * @param {any} h
  */
 export function draftWindows(h) {
@@ -70,6 +71,7 @@ export function draftWindows(h) {
     if (h.mode !== 'schedule' && d.end <= d.start && !keptOvernight(d)) return [];
     const shown = d.stored?.length ? d.stored[d.stored.length - 1] : null;
     if (shown && padTime(shown.start) === d.start && padTime(shown.end) === d.end) return d.stored;
-    return [{ day, start: d.start, end: d.end }];
+    const others = shown ? d.stored.slice(0, -1) : [];
+    return [...others, { day, start: d.start, end: d.end }];
   });
 }

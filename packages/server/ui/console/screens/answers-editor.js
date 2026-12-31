@@ -10,6 +10,7 @@ import { renderAnswerHtml } from '../lib/answer.js';
 import { loadPell } from '../lib/vendor.js';
 import { toMarkdown } from './answers-md.js';
 import { chipView, dropBox } from './answers-chip.js';
+import { shownAttachment } from './answers-attachment.js';
 import { openLink } from './answers-link.js';
 
 const set = (fn) => update((s) => fn(slot(s, 'answers')));
@@ -46,12 +47,13 @@ function pellEditor(ed) {
 function attachment(ed, row, tenantFile) {
   const setOver = (v) => set((x) => { if (x.editing) x.editing.over = v; });
   const pick = (f) => set((x) => { if (x.editing) Object.assign(x.editing, { staged: f, remove: false }); });
-  if (ed.staged) {
-    return chipView({ name: ed.staged.name, mime: ed.staged.type, size: ed.staged.size }, { note: t('console.answers.editor.attachment.not-saved'),
+  const shown = shownAttachment(ed, row);
+  if (shown?.staged) {
+    return chipView(shown.file, { note: t('console.answers.editor.attachment.not-saved'),
       onRemove: () => set((x) => { x.editing.staged = null; }) });
   }
-  if (row?.attachment && !ed.remove) {
-    const a = row.attachment;
+  if (shown) {
+    const a = shown.file;
     return chipView(a, { href: tenantFile, thumb: a.inline && /^image\//.test(a.mime) ? tenantFile : '', onRemove: () => set((x) => { x.editing.remove = true; }) });
   }
   return html`${dropBox(!!ed.over, setOver, pick)}${ed.remove ? html`<span class="hint">${t('console.answers.editor.attachment.removed-on-save')}</span>` : nothing}`;
@@ -59,10 +61,11 @@ function attachment(ed, row, tenantFile) {
 
 function preview(ed, row, file) {
   const q = ed.q.trim();
-  const a = row?.attachment && !ed.remove ? row.attachment : ed.staged ? { name: ed.staged.name, mime: ed.staged.type, size: ed.staged.size } : null;
+  const shown = shownAttachment(ed, row);
+  const a = shown?.file ?? null;
   return html`<div class="ca-chat"><div class="ca-bub me" id="ca-pq" dir="auto">${q || t('console.curated-answers.editor.preview.question-default')}</div>
     <div class="ca-bub them" id="ca-pa" dir="auto">${ed.md.trim() ? unsafeHTML(renderAnswerHtml(ed.md)) : t('console.curated-answers.editor.preview.answer-default')}</div>
-    <div id="ca-pfile">${a ? html`<div class="ca-bub them file">${chipView(a, { href: file })}</div>` : nothing}</div></div>`;
+    <div id="ca-pfile">${a ? html`<div class="ca-bub them file">${chipView(a, shown?.staged ? {} : { href: file })}</div>` : nothing}</div></div>`;
 }
 
 /**

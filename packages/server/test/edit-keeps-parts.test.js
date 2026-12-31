@@ -40,7 +40,7 @@ function setDay(draft, day, start, end) {
   return copy;
 }
 
-test('property: a day the operator changes saves the one window shown, and every other day keeps its windows', () => {
+test('property: a day the operator changes keeps the windows it does not show and saves the shown one as set, and every other day keeps its windows', () => {
   fc.assert(fc.property(storedWeek, fc.integer({ min: 0, max: 6 }), time, time, (windows, day, start, end) => {
     fc.pre(start < end);
     const draft = draftFrom({ hours: { tz: ZONE, windows } });
@@ -48,7 +48,7 @@ test('property: a day the operator changes saves the one window shown, and every
     const shown = dayOf(windows, day).slice(-1)[0];
     fc.pre(!shown || shown.start !== start || shown.end !== end);
     const saved = draftWindows(setDay(draft, day, start, end));
-    assert.deepEqual(saved.filter((w) => w.day === day), [{ day, start, end }], `the changed day ${day} saved ${JSON.stringify(saved.filter((w) => w.day === day))}`);
+    assert.deepEqual(saved.filter((w) => w.day === day), [...dayOf(windows, day).slice(0, -1), { day, start, end }], `the changed day ${day} saved ${JSON.stringify(saved.filter((w) => w.day === day))}`);
     for (let other = 0; other < 7; other++) {
       if (other === day) continue;
       assert.deepEqual(saved.filter((w) => w.day === other), dayOf(windows, other), `day ${other} lost its windows`);

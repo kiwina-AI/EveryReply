@@ -32,7 +32,7 @@ async function read(scope) {
 
 async function save() {
   const scope = forSite();
-  const draft = state.screens[SCREEN].fd;
+  const draft = slot(state, SCREEN).fd;
   const errors = validate(draft);
   if (Object.keys(errors).length) { scope.paint((s) => { slot(s, SCREEN).errors = errors; }); return; }
   scope.paint((s) => { Object.assign(slot(s, SCREEN), { saving: true, errors: {} }); });

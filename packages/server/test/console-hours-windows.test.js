@@ -5,12 +5,14 @@ import './helpers/browser-modules.js';
 
 const { draftFrom, draftWindows } = await import('../ui/console/screens/hours-rules.js');
 
-test('an unchanged day saves all its windows; a changed day saves the one shown', () => {
+test('an unchanged day saves all its windows; a changed day keeps the windows it does not show and saves the shown one as set', () => {
   const windows = [{ day: 1, start: '09:00', end: '12:00' }, { day: 1, start: '13:00', end: '17:00' }, { day: 2, start: '9:00', end: '17:00' }];
   const h = draftFrom({ site_url: 'https://www.bakery.example/', hours: { mode: 'schedule', tz: 'UTC', windows } });
   assert.deepEqual(draftWindows(h), windows);
   h.days[1].end = '18:00';
-  assert.deepEqual(draftWindows(h), [{ day: 1, start: '13:00', end: '18:00' }, windows[2]]);
+  assert.deepEqual(draftWindows(h), [windows[0], { day: 1, start: '13:00', end: '18:00' }, windows[2]]);
+  h.days[1].on = false;
+  assert.deepEqual(draftWindows(h), [windows[2]], 'a day turned off is closed');
 });
 
 test('property: a day whose end is not after its start never stops a save of answering around the clock, and is never sent', async () => {

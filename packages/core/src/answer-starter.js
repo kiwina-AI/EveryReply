@@ -6,7 +6,7 @@ import { slugOf } from './scope.js';
 import { causeOf } from './read-failure.js';
 import { languageOf } from './page-model.js';
 import { deliverAnswer } from './answer.js';
-import { assembleContext, offerableLinks, LINK_LABEL_MAX } from './answer-context.js';
+import { assembleContext, offerableLinks, offeredLabel } from './answer-context.js';
 import { capLinks } from './action-links.js';
 import { cutText } from './cut.js';
 import {
@@ -132,7 +132,7 @@ export async function draftStarter(input, deps) {
   for (const l of capLinks(offerableLinks(site.site_links ?? [], pages.map((p) => p.model?.actionLinks ?? []), rules, site.site_url), STARTER_LINKS).kept) {
     seen.add(l.url);
     offered.push({ label: String(l.label ?? ''), url: l.url });
-    links.push(promptLine(`- ${cutText(String(l.label ?? '').replace(/[<>]+|[\r\n]+/g, ' '), LINK_LABEL_MAX)} -> ${l.url}`));
+    links.push(promptLine(`- ${offeredLabel(l.label)} -> ${l.url}`));
   }
   const linkBlock = links.length ? `\n\n${STARTER_LINKS_INTRO}\n${links.join('\n')}` : '';
   trace.context_chars = ctx.text.length + linkBlock.length;

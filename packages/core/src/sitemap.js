@@ -107,16 +107,32 @@ export function parseSitemap(text) {
 }
 
 /** Index of the closing tag `</name` after from, or -1. */
+/** The last CDATA search of a document: a later search from a later place reuses it while it still lies ahead. */
+let cdataSeen = { s: '', from: 0, at: -1 };
+
+/**
+ * The next CDATA section at or after from. The searches of one document move forward, each
+ * reusing the last answer while it lies ahead: the document is scanned for CDATA once in all.
+ * @param {string} s @param {number} from
+ */
+function nextCdata(s, from) {
+  const m = cdataSeen;
+  if (m.s === s && from >= m.from && (m.at < 0 || m.at >= from)) return m.at;
+  const at = s.indexOf('<![CDATA[', from);
+  cdataSeen = { s, from, at };
+  return at;
+}
+
 function findClose(s, from, name) {
   const needle = '</' + name;
   let at = s.indexOf(needle, from);
   // A closing tag written inside a CDATA section is text, not the end of the element.
-  let cdata = s.indexOf('<![CDATA[', from);
+  let cdata = nextCdata(s, from);
   while (at >= 0) {
     if (cdata >= 0 && cdata < at) {
       const ends = s.indexOf(']]>', cdata + 9);
       if (ends < 0) return -1;
-      cdata = s.indexOf('<![CDATA[', ends + 3);
+      cdata = nextCdata(s, ends + 3);
       if (ends > at) at = s.indexOf(needle, ends + 3);
       continue;
     }

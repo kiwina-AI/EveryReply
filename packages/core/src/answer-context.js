@@ -9,6 +9,7 @@ import { slugOf, PAGE_URL_MAX, linkUrl } from './scope.js';
 import { chunkText } from './chunk.js';
 import { LINKS_INTRO, LINKS_BEGIN, LINKS_END, inertMarkers, promptLine } from './answer-prompt-text.js';
 import { cutText } from './cut.js';
+import { LABEL_MAX } from './answer-tokens.js';
 
 export const CONTEXT_BUDGET = 14_000;
 export const DOC_HITS = 4;
@@ -19,7 +20,17 @@ export const LINKS_CONSIDERED = 30;
 export const LINKS_BUDGET = 4000;
 /** The characters of the page list the pick is shown: a website of thousands of long addresses stays one bounded prompt. */
 export const CATALOGUE_BUDGET = 120_000;
-export const LINK_LABEL_MAX = 120;
+// A label offered to the model is never longer than a label the link check and the renderer read as a link.
+export const LINK_LABEL_MAX = LABEL_MAX;
+
+/**
+ * A link's label as the model is shown it: one line, no prompt marker or bracket, and no longer
+ * than the link check and the renderer read, written back as a link it is read as one.
+ * @param {unknown} raw
+ */
+export function offeredLabel(raw) {
+  return cutText(String(raw ?? '').replace(/[<>[\]]+|[\r\n]+/g, ' '), LINK_LABEL_MAX);
+}
 export const BLOCK_SEPARATOR = '\n\n---\n\n';
 const HEBREW = /[֐-׿]/;
 
@@ -203,7 +214,7 @@ export function linkList(siteLinks, pageLinks, rules, siteUrl = '') {
   const offered = [];
   let total = 0;
   for (const l of capLinks(rankLinks(all), LINKS_CONSIDERED).kept) {
-    const label = cutText(l.label.replace(/[<>]+|[\r\n]+/g, ' '), LINK_LABEL_MAX);
+    const label = offeredLabel(l.label);
     // A page names its own label: one line each, and never a prompt marker.
     const line = promptLine(`- ${label} -> ${l.url}`);
     if (total + line.length + 1 > LINKS_BUDGET) continue;

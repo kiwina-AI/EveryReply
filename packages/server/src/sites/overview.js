@@ -78,8 +78,8 @@ export async function attentionInput(ctx, site) {
   const { store, config } = ctx;
   const sv = servicesOf(ctx);
   const nowMs = sv.now();
-  const [turns, overrides, total, spend] = [await turnsOf(store, site.id, nowMs), await store.listOverrides(site.id),
-    await store.countConversations(site.id), await spendOf(sv, nowMs)];
+  const [turns, overrides, total, spend] = await Promise.all([turnsOf(store, site.id, nowMs), store.listOverrides(site.id),
+    store.countConversations(site.id), spendOf(sv, nowMs)]);
   const covered = coveredBy(overrides);
   const spent = spend.limit !== null && spend.used >= spend.limit
     ? { window: spend.window, backup: Boolean(sv.llm.plan.backup) && backupWhenSpent(await sv.spendStore.settingGet('spend_backup_when_spent')) }

@@ -26,6 +26,9 @@ export function pdfText(bytes, o = {}) {
       resourceLimits: { maxOldGenerationSizeMb: DOC.memoryMb },
       stdout: true, stderr: true,
     });
+    // What the reader writes is never shown: it is read off and dropped, never held until the worker ends.
+    worker.stdout.resume();
+    worker.stderr.resume();
     const finish = (v) => {
       if (settled) return;
       settled = true;
