@@ -65,7 +65,7 @@ export function routes(ctx) {
         if (!supervised()) return reply.code(409).send({ error: t('api.error.system.not-supervised'), code: 'not_supervised' });
         if (req.erCaller?.kind !== 'user') return reply.code(403).send({ error: t('api.error.system.restart-user-only'), code: 'user_only' });
         req.log.warn({ by: req.erCaller.email }, 'restart requested');
-        servicesOf(ctx).restart.after(req.server, reply.raw);
+        servicesOf(ctx).restart.after(ctx.shutdown ? { close: ctx.shutdown } : req.server, reply.raw);
         return { ok: true, restarting: true };
       },
     },

@@ -71,6 +71,11 @@ export function resolveUrl(url, allowed, work = { chars: REPAIR_WORK_MAX }) {
   return best !== null && !tie ? best : null;
 }
 
+/** The address as the URL standard writes it, or null. @param {string} url */
+function whatwgHref(url) {
+  try { return new URL(url).href; } catch { return null; }
+}
+
 /**
  * One pass over the tokens of a text. A kept address is written in the form
  * that reads back as the same single token; a refused link leaves its label as
@@ -83,7 +88,10 @@ function checkPass(s, allowed, byForm, budget) {
   let dropped = 0;
   const resolve = (/** @type {string} */ address, /** @type {boolean} */ withScheme) => {
     const url = withScheme || /^https?:\/\//i.test(address) ? address : `https://${address}`;
-    const exact = byForm.get(url) ?? (allowed.has(url) ? url : null);
+    const written = byForm.get(url) ?? (allowed.has(url) ? url : null);
+    // An address written with its letters unescaped (an accented letter for its percent-encoded bytes) is the same address.
+    const href = written ?? whatwgHref(url);
+    const exact = written ?? (href !== null && allowed.has(href) ? href : null);
     const ok = exact ?? (budget.left > 0 ? (budget.left--, resolveUrl(url, allowed, budget)) : null);
     if (ok && ok !== url && encodeAddress(ok) !== address) rewritten.push({ from: address, to: ok });
     if (!ok) dropped++;

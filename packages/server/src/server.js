@@ -117,6 +117,8 @@ export async function startServer(processEnv, o = {}) {
       app.log.info({ port }, 'reported bound port');
     }
     adminSocket = await listenAdminSocket(ctx, { log: app.log });
+    // The console's restart stops the server as a signal does: jobs, pending writes and the store finish first.
+    ctx.shutdown = closeAll;
   } catch (err) {
     // A start that fails part-way leaves nothing open behind it: no job, socket, listener or store connection.
     // wired.close() closes the app with it; the app is closed alone only before it is wired.
@@ -127,10 +129,14 @@ export async function startServer(processEnv, o = {}) {
   }
   return { app, ctx, port, close: async (/** @type {string} */ signal = '') => {
     if (signal) app.log.info({ signal }, 'shutting down');
+    await closeAll();
+  } };
+
+  async function closeAll() {
     await wired.close();
     await adminSocket?.close();
     await store.close();
-  } };
+  }
 }
 
 /**
