@@ -9,18 +9,19 @@ services:
         set -eu
         if [ -s "$$PGDATA/PG_VERSION" ]; then
           bash -c '. docker-entrypoint.sh && docker_create_db_directories'
-          printf 'local all all trust\n' > /tmp/er-hba.conf
-          chmod 644 /tmp/er-hba.conf
-          rm -rf /tmp/er-sock && mkdir -m 700 /tmp/er-sock && chown postgres /tmp/er-sock
-          if gosu postgres pg_ctl -D "$$PGDATA" -w -t 120 -o "-c listen_addresses='' -c unix_socket_directories=/tmp/er-sock -c hba_file=/tmp/er-hba.conf -c log_min_error_statement=panic" start > /dev/null; then
-            gosu postgres psql -X -q -v ON_ERROR_STOP=1 -h /tmp/er-sock -U "$$POSTGRES_USER" -d postgres <<'SQL' || true
+          er=$$(mktemp -d) && chmod 711 $$er
+          printf 'local all all trust\n' > $$er/hba.conf
+          chmod 644 $$er/hba.conf
+          mkdir -m 700 $$er/sock && chown postgres $$er/sock
+          if gosu postgres pg_ctl -D "$$PGDATA" -w -t 120 -o "-c listen_addresses='' -c unix_socket_directories=$$er/sock -c hba_file=$$er/hba.conf -c log_min_error_statement=panic" start > /dev/null; then
+            gosu postgres psql -X -q -v ON_ERROR_STOP=1 -h $$er/sock -U "$$POSTGRES_USER" -d postgres <<'SQL' || true
         \getenv role POSTGRES_USER
         \getenv pw POSTGRES_PASSWORD
         ALTER ROLE :"role" PASSWORD :'pw';
         SQL
             gosu postgres pg_ctl -D "$$PGDATA" -w -m fast stop > /dev/null
           fi
-          rm -rf /tmp/er-hba.conf /tmp/er-sock
+          rm -rf $$er
         fi
         exec docker-entrypoint.sh postgres
     environment:
@@ -35,7 +36,7 @@ services:
       retries: 10
       start_period: 30s
   app:
-    image: ghcr.io/kiwina-ai/everyreply:1.0.182
+    image: ghcr.io/kiwina-ai/everyreply:1.0.184
     restart: unless-stopped
     ports:
       - "8080:8080"

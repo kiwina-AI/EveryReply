@@ -12,6 +12,7 @@ import { patchSite } from '../lib/sites.js';
 import { stamp } from './chats-util.js';
 import { thread, details } from './chats-thread.js';
 import { curateDialog } from './chats-dialog.js';
+import { retentionOptions } from './chats-retention.js';
 
 const read = (scope) => scope.api('/conversations');
 let timer = 0;
@@ -28,7 +29,6 @@ function poll() {
   }, 10000);
 }
 
-const RETENTION = [['0', 'none'], ['7', '7'], ['30', '30'], ['90', '90'], ['365', '365'], ['forever', 'forever']];
 const retSave = autosave('chats', 'retention', async (scope, value) => {
   const r = await scope.api('/retention', { method: 'POST', body: { retention_days: value === 'forever' ? null : Number(value) } });
   patchSite(scope, { retention_days: r.retention_days });
@@ -93,7 +93,7 @@ export default {
       <section class="card retcard" aria-label=${t('console.chats.retention.aria-label')}><h2>${t('console.chats.retention.heading')}</h2>
         <p class="hint">${t('console.chats.retention.hint')}</p>
         <div class="retrow"><select id="retention" class=${savedClass(st, 'retention')} ?disabled=${!isSeeded(st, 'retention')} @change=${retSave.change}>
-          ${RETENTION.map(([v, k]) => html`<option value=${v} ?selected=${v === ret}>${t('console.chats.retention.option.' + k)}</option>`)}</select>
+          ${retentionOptions(ret, t, tn).map(([v, label]) => html`<option value=${v} ?selected=${v === ret}>${label}</option>`)}</select>
           <p class="hint" id="retmsg">${noteView(st.notes.retention || st.notes.retmsg)}</p></div></section>`;
   },
   dialogs(s) { return curateDialog(s); },
