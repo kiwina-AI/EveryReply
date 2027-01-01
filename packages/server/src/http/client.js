@@ -39,7 +39,8 @@ export function clientIp(req) {
   if (header && peerTrusted(req, cfg)) {
     const raw = req.headers[header];
     const first = (Array.isArray(raw) ? raw[0] : raw ?? '').split(',')[0].trim();
-    if (first) addr = first;
+    // Only an address is taken from the header: anything else is not the client, and is never logged or counted as one.
+    if (first && parseIp(first)) addr = first;
   }
   if (addr === null) addr = req.ip ?? req.socket?.remoteAddress ?? '';
   req.erClientIp = addr;

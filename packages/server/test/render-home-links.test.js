@@ -55,3 +55,21 @@ test('action links stored with their fields in another order are the same links,
     assert.equal(writes, 0);
   } finally { await a.close(); }
 });
+
+test('the relative links of a rendered home page are read at the address the home page redirects to', async () => {
+  const a = await sitesApp();
+  try {
+    const id = await addSite(a);
+    const site = await a.store.getTenant(id);
+    const landed = new URL('/en/', site.site_url).href;
+    a.web[site.site_url] = { status: 301, headers: { location: '/en/' } };
+    a.web[landed] = { body: '<html><body><h1>Shop</h1><p>Welcome.</p></body></html>' };
+    let rendered = null;
+    a.ctx.renderer = { render: async (url) => { rendered = url; return '<html><body><h1>Shop</h1><a href="seasonal-offer">Offer</a></body></html>'; } };
+    await a.ctx.sites.learner.renderHome(id);
+    assert.equal(rendered, landed);
+    const urls = ((await a.store.getTenant(id)).site_index ?? []).map((e) => e.url);
+    assert.ok(urls.includes(new URL('/en/seasonal-offer', site.site_url).href), urls.join(' '));
+    assert.equal(urls.includes(new URL('/seasonal-offer', site.site_url).href), false, urls.join(' '));
+  } finally { await a.close(); }
+});

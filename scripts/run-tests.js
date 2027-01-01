@@ -11,6 +11,8 @@ function runFiles(args, env) {
     const started = Date.now();
     const child = spawn(process.execPath, args, { env });
     let stdout = '', stderr = '';
+    child.stdout.setEncoding('utf8');
+    child.stderr.setEncoding('utf8');
     const done = () => (stdout.match(/^(not )?ok \d+ /gm) ?? []).length;
     const every = Number(process.env.ER_PROGRESS_MS) > 0 ? Number(process.env.ER_PROGRESS_MS) : 30_000;
     const timer = setInterval(() => console.error(`tests: ${done()} results from ${files.length} files, ${Math.round((Date.now() - started) / 1000)} s`), every);

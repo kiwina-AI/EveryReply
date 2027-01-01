@@ -66,3 +66,14 @@ test('model names survive redaction; credential-shaped runs and UUIDs do not', a
     assert.ok(!withoutKeys(`key ${s} here`).includes(s), s);
   }
 });
+
+test('the user and password an address carries are redacted, the scheme and the host kept', () => {
+  assert.equal(withoutKeys('fetch failed: https://svc:hunter2@llm.internal/v1'), 'fetch failed: https://[redacted]@llm.internal/v1');
+  assert.equal(withoutKeys('postgres://everyreply:pw@db:5432/er'), 'postgres://[redacted]@db:5432/er');
+  fc.assert(fc.property(fc.stringMatching(/^[a-z0-9]{1,12}$/), fc.stringMatching(/^[A-Za-z0-9!$%]{1,20}$/), (user, pass) => {
+    const out = withoutKeys(`error at https://${user}:${pass}@llm.example.com/v1 now`);
+    assert.ok(!out.includes(`${user}:${pass}@`), out);
+    assert.ok(out.includes('@llm.example.com/v1'), out);
+  }));
+});
+

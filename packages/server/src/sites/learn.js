@@ -118,6 +118,17 @@ export function createLearner(d) {
   }
 
   /**
+   * The address a site's home page lands on after its redirects, or the site's own address when it cannot be read.
+   * @param {string} siteUrl @param {'obey'|'warn'} mode @param {'owner'|'none'} consent
+   */
+  async function landedAt(siteUrl, mode, consent) {
+    try {
+      const r = await bound(siteUrl, mode, TIMEOUTS.question, consent).read(siteUrl);
+      return typeof r?.url === 'string' && r.url !== '' ? r.url : siteUrl;
+    } catch { return siteUrl; }
+  }
+
+  /**
    * Render the home page once: action links become site_links, pages the
    * render reveals are enriched (ignore rules honoured) and appended.
    * @param {string} id
@@ -127,9 +138,11 @@ export function createLearner(d) {
     const site = await store.getTenant(id);
     if (!site || !renderer || typeof renderer.render !== 'function') return;
     const mode = robotsModeOf(site);
-    const html = await renderer.render(site.site_url, { robots: mode, consent: consentOf(site), ...HOME_RENDER });
+    // The home page is rendered, and its relative links read, at the address its redirects land on.
+    const home = await landedAt(site.site_url, mode, consentOf(site));
+    const html = await renderer.render(home, { robots: mode, consent: consentOf(site), ...HOME_RENDER });
     if (typeof html !== 'string' || html === '') return;
-    const model = pageModel(html, site.site_url);
+    const model = pageModel(html, home);
     const links = model.actionLinks.map((l) => ({ text: l.label, url: l.url }));
     const base = baseHost(site.site_url);
     const known = new Set(entriesOf(site.site_index).map((e) => e.url));

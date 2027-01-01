@@ -8,6 +8,8 @@ const REDACTED = '[redacted]';
 
 /** Ordered rules; each replaces a credential-shaped substring. */
 const RULES = [
+  // The user and password an address carries before its host (https://user:pass@host): the scheme and host stay.
+  /(\b[a-z][a-z0-9+.-]{0,31}:\/\/)[^\s/?#@]{1,256}(?=@)/gi,
   // Bearer and Basic values in an echoed header.
   /\b(?:bearer|basic)\s+[A-Za-z0-9._~+/=-]{4,}/gi,
   // A value after a credential-named key in JSON, a header or a query string.
