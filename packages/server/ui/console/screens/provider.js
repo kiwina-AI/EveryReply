@@ -10,6 +10,7 @@ import { loadScreen, slot, noteView } from '../lib/screen.js';
 import { forSite } from '../lib/site.js';
 import { autosave, seed, isSeeded } from '../lib/autosave.js';
 import { SCREEN, draftFrom, isDirty, fields, validate, serverErrors, summary } from './provider-form.js';
+import { saveBody } from './provider-rules.js';
 import { restartServer } from '../lib/restart.js';
 import { refreshLlm } from '../lib/llm.js';
 import { statusCards, ratesCard } from './provider-cards.js';
@@ -36,10 +37,8 @@ async function save() {
   const errors = validate(draft);
   if (Object.keys(errors).length) { scope.paint((s) => { slot(s, SCREEN).errors = errors; }); return; }
   scope.paint((s) => { Object.assign(slot(s, SCREEN), { saving: true, errors: {} }); });
-  const side = (d) => ({ provider: d.provider, model: d.model.trim(), base_url: d.base_url.trim(), cf_account_id: d.cf_account_id.trim(),
-    api_key: d.api_key.trim(), keep_key: d.keep_key });
   try {
-    const cfg = await scope.call('/api/llm/config', { method: 'POST', body: { primary: side(draft.primary), backup: { ...side(draft.backup), enabled: draft.backup.enabled } } });
+    const cfg = await scope.call('/api/llm/config', { method: 'POST', body: saveBody(draft, slot(state, SCREEN).fds) });
     scope.paint((s) => { Object.assign(slot(s, SCREEN), { cfg, fd: draftFrom(cfg), fds: draftFrom(cfg), saving: false }); });
     refreshLlm();
     loadScreen(SCREEN, read, { quiet: true });

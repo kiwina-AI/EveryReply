@@ -27,3 +27,15 @@ export function draftFrom(cfg) {
     api_key: '', keep_key: true, key_set: !!c.key_set, stored_provider: c.provider || '', stored_base_url: c.base_url || '', ...(backup ? { enabled: !!c.enabled } : {}) });
   return { primary: side(cfg.primary, false), backup: side(cfg.backup, true) };
 }
+
+/**
+ * The body of a save. The backup is sent only when the operator changed it: a backup left as
+ * the screen showed it, a half-configured one shown off included, keeps its stored settings.
+ * @param {any} draft the form @param {any} saved the form as the server last gave it
+ */
+export function saveBody(draft, saved) {
+  const side = (d) => ({ provider: d.provider, model: d.model.trim(), base_url: d.base_url.trim(), cf_account_id: d.cf_account_id.trim(),
+    api_key: d.api_key.trim(), keep_key: d.keep_key });
+  const touched = JSON.stringify(draft.backup) !== JSON.stringify(saved?.backup);
+  return { primary: side(draft.primary), ...(touched ? { backup: { ...side(draft.backup), enabled: draft.backup.enabled } } : {}) };
+}

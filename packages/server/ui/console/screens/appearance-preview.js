@@ -3,17 +3,7 @@
 import { html, nothing } from '../lib/lit.js';
 import { t } from '../lib/t.js';
 import { icon } from '../lib/icons.js';
-
-function channel(hex, i) { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }
-
-/** Relative luminance of #rrggbb (WCAG). */
-export function luminance(hex) { return 0.2126 * channel(hex, 1) + 0.7152 * channel(hex, 3) + 0.0722 * channel(hex, 5); }
-
-/** White on the accent when it reads at 4.5:1, else the console ink. */
-export function onAccent(hex) {
-  if (!/^#[0-9a-f]{6}$/i.test(hex)) return '#ffffff';
-  return 1.05 / (luminance(hex) + 0.05) >= 4.5 ? '#ffffff' : '#0A0F2C';
-}
+import { onAccent } from './appearance-colour.js';
 
 /**
  * @param {{title: string, greeting: string, accent: string, position: string, icon: string, image: boolean, chips: string[], siteId: string}} p

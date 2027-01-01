@@ -92,7 +92,16 @@ export function starterSections(documents, budget) {
     }
   };
   for (const d of docs) fill(d, budget / docs.length);
-  for (const d of docs) fill(d, Infinity);
+  // The rest goes round the documents one section at a time; a section that no longer fits never will.
+  let open = docs.filter((d) => d.taken < d.list.length);
+  while (open.length) {
+    open = open.filter((d) => {
+      const c = cost(d.list[d.taken]);
+      if (c > left) return false;
+      d.taken++; d.spent += c; left -= c;
+      return d.taken < d.list.length;
+    });
+  }
   const out = [];
   for (let i = 0, more = true; more; i++) {
     more = false;

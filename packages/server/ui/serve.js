@@ -63,7 +63,7 @@ const TYPES = { '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; char
 // files can never mix them into this build's console.
 const MOUNTS = [
   { prefix: '/ui/', dir: UI, allow: /^(base\.css|console\/[\w\-/]+\.(js|css)|assets\/(icons|brand)\/[\w\-]+\.(svg|png))$/ },
-  { prefix: '/core/', dir: CORE, allow: /^(src\/(strings-table|answer-links|answer-tokens|escape|excludes|hours-day|scope|llm-key-rule|provider-gaps|question-max|cut|turnstile-fault)\.js|strings\.json)$/ },
+  { prefix: '/core/', dir: CORE, allow: /^(src\/(strings-table|answer-links|answer-tokens|escape|excludes|hours-day|scope|llm-key-rule|provider-gaps|question-max|cut|turnstile-fault|accent-contrast)\.js|strings\.json)$/ },
   { prefix: '/vendor/lit-html/', dir: LIT, allow: /^[\w\-/]+\.js$/ },
   { prefix: '/vendor/pell/', dir: join(NODE_MODULES, 'pell', 'dist'), allow: /^pell\.min\.js$/ },
   { prefix: '/vendor/turndown/', dir: join(NODE_MODULES, 'turndown', 'lib'), allow: /^turndown\.browser\.es\.js$/ },

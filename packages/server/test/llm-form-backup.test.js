@@ -56,3 +56,22 @@ test('the console and the server agree on when a key is needed, over every store
   }
   assert.ok(checked >= 100, `${checked}`);
 });
+
+test('saving the primary keeps a half-configured backup the operator left alone; switching a backup off clears it', async () => {
+  const { planSave } = await import('../src/services/llm-form.js');
+  const { llmConfigView } = await import('../src/services/llm-view.js');
+  const { draftFrom, saveBody } = await import('../ui/console/screens/provider-rules.js');
+  const half = { ...PRIMARY, LLM_FALLBACK_PROVIDER: 'anthropic', LLM_FALLBACK_MODEL: 'c' };
+  const shown = draftFrom(llmConfigView({ writable: true, restartable: true, next: half, running: half }));
+  assert.equal(shown.backup.enabled, false);
+  const edited = JSON.parse(JSON.stringify(shown));
+  edited.primary.model = 'm2';
+  const kept = planSave(saveBody(edited, shown), half);
+  assert.equal(kept.ok, true, JSON.stringify(kept.errors));
+  assert.deepEqual(Object.keys(kept.values).filter((k) => k.startsWith('LLM_FALLBACK_')), []);
+  const whole = { ...PRIMARY, LLM_FALLBACK_PROVIDER: 'anthropic', LLM_FALLBACK_API_KEY: 'k', LLM_FALLBACK_MODEL: 'c' };
+  const on = draftFrom(llmConfigView({ writable: true, restartable: true, next: whole, running: whole }));
+  const off = JSON.parse(JSON.stringify(on));
+  off.backup.enabled = false;
+  assert.equal(planSave(saveBody(off, on), whole).values.LLM_FALLBACK_PROVIDER, '');
+});
