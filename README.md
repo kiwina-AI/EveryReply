@@ -86,17 +86,16 @@ The setup link appears in the output. Data is stored in the `data` folder, or in
 4. **Add your own answers.** On the **Curated answers** screen, select **AI Generate** to obtain an initial set of answers drafted from your website, then correct them or write your own.
 5. **Place the chat window on your website.** The **Widget installation** screen displays a short piece of code. Paste it into your website, immediately before the closing body tag. Most website builders, including WordPress, Wix, Shopify and Squarespace, provide a place for code of this kind.
 
-## Hosting EveryReply
-
-You can also host EveryReply for free, without a server of your own. The guide [How to set up a serverless and free EveryReply](https://kiwina.ai/blog/how-to-set-up-a-serverless-and-free-everyreply) explains each step.
-
 ## Points to note
 
 - **The assistant answers only from your website, your uploaded documents and your own answers.** Where it cannot find an answer, it says so rather than guessing.
-- **Questions spanning many pages are its principal limitation.** It reads only a few pages for each question; a request such as "list everything you sell" may therefore receive an incomplete answer. An answer of your own is the remedy for questions of this kind.
-- **A large website requires one decision.** By default, the assistant considers the first 400 pages of a website. For a larger website, the limit may be raised on the **Website pages** screen, at a higher cost per question, or pages that visitors do not ask about may be excluded.
+- **[A large website requires one decision.](https://github.com/kiwina-AI/EveryReply/wiki/Page-limit)** By default, the assistant considers the first 400 pages of a website. For a larger website, the limit may be raised on the **Website pages** screen, at a higher cost per question, or pages that visitors do not ask about may be excluded.
 - **The assistant may be switched off at any time**, using the switch at the top of the console. Visitors then see no chat window, and no cost is incurred.
 - **Your data remains on your server.** Conversations, answers and settings are stored by your installation. Questions are sent to your AI provider solely in order to be answered.
+
+## Hosting EveryReply
+
+You can also host EveryReply for free, without a server of your own. The guide [How to set up a serverless and free EveryReply](https://kiwina.ai/blog/how-to-set-up-a-serverless-and-free-everyreply) explains each step.
 
 ## API
 
