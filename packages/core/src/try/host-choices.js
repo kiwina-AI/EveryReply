@@ -1,6 +1,6 @@
-// Open owner decision: the two hosts word an empty demonstration question
-// differently and answer a provider failure differently. Each host's behaviour
-// is named here once; settling the decision is a change to one value below.
+// The Node host and the Worker word an empty demonstration question differently
+// and answer a provider failure differently. Each host's behaviour is named here
+// once, and every caller reads it from here.
 import { t } from '../strings.js';
 
 /** The string key of the empty-question refusal, per host. */

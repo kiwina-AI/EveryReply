@@ -8,9 +8,3 @@ export function settingName(name) {
   const key = 'console.setting-name.' + String(name).toLowerCase().replace(/_/g, '-');
   return hasString(key) ? t(key) : String(name);
 }
-
-/** A provider's display name, or the provider's own name where the table has none for it. @param {string} provider */
-export function providerName(provider) {
-  const key = 'console.provider.name.' + String(provider);
-  return hasString(key) ? t(key) : String(provider);
-}

@@ -11,7 +11,7 @@ import { sitesOf } from './index.js';
 export const SITE_WRITE = 'erSiteWrite';
 
 /**
- * @typedef {{status?:number, body?:any, files?:string[], later?:() => Promise<any>, raw?:boolean, headers?:Record<string,string>}} Outcome
+ * @typedef {{status?:number, body?:any, files?:string[], later?:() => Promise<any>, headers?:Record<string,string>}} Outcome
  * @typedef {object} SiteRouteDef
  * @property {'POST'|'PUT'|'PATCH'|'DELETE'} method
  * @property {string} url                      begins /api/tenants/:id
