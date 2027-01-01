@@ -54,9 +54,7 @@ const NOT_A_TEXT_BOUND = new Set([
 const NOT_SHOWN = new Set([
   'packages/core/src/try/keys.js :: KEY_MAX', 'packages/server/src/sites/widget-config.js :: PA_MAX',
   'packages/server/src/answers/visitor.js :: TICKET_MAX', 'packages/server/src/services/turnstile-state.js :: 20',
-  'packages/server/src/routes/preview.js :: 1000',
   'packages/server/src/browser/preview-shell.js :: 1000', 'packages/widget/src/serve.js :: 200', 'packages/widget/src/serve.js :: 1000',
-  'packages/widget/src/browser/settings.js :: 1000', 'packages/widget/src/browser/settings.js :: 200',
   'packages/widget/src/browser/verify.js :: 20',
 ]);
 

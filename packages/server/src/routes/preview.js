@@ -4,6 +4,7 @@
 // for the same site. A caller with neither never sees a preview.
 import { t } from '../../../core/src/strings.js';
 import { headersFor } from '../../../core/src/headers.js';
+import { cutText } from '../../../core/src/cut.js';
 import { requestHost, requestProtocol } from '../http/client.js';
 import { SITE_ID } from '../preview/tickets.js';
 import { previewShell } from '../pages/preview-shell.js';
@@ -57,7 +58,7 @@ export function routes(ctx) {
   async function sessionOrTicket(req, id) {
     const a = await admin(req);
     if (a) return a;
-    const held = await tickets.verifyFrame(id, firstOf(req.query?.t).slice(0, 1000));
+    const held = await tickets.verifyFrame(id, cutText(firstOf(req.query?.t), 1000));
     return held ? { id: held.uid, epoch: held.epoch } : null;
   }
 
@@ -91,7 +92,7 @@ export function routes(ctx) {
         if (!SITE_ID.test(id)) return reply.code(400).send(badId());
         const a = await admin(req);
         if (!a) return reply.code(401).send(signIn());
-        const held = firstOf(req.query?.pa).slice(0, 1000);
+        const held = cutText(firstOf(req.query?.pa), 1000);
         if (held) {
           const h = await tickets.verifyAsk(id, held);
           if (!h || h.uid !== a.id || h.epoch !== a.epoch) return reply.code(401).send(signIn());

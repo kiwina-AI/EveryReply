@@ -13,8 +13,8 @@ function files(dir, out = []) {
   }
   return out;
 }
-// trim(), join(...), normQuestion(...), withoutKeys(...) and similar text makers, then .slice(0, n).
-const CUT_AFTER_TEXT = /(?:\.trim\(\)|\.join\([^)]*\)|\.replace\([^()]*(?:\([^)]*\))?[^()]*\)|\b(?:normQuestion|withoutKeys|String)\([^()]*\))\.slice\(0,/;
+// trim(), join(...), normQuestion(...), withoutKeys(...), a query parameter read and similar text makers, then .slice(0, n).
+const CUT_AFTER_TEXT = /(?:\.trim\(\)|\.join\([^)]*\)|\.replace\([^()]*(?:\([^)]*\))?[^()]*\)|\b(?:normQuestion|withoutKeys|String|q|firstOf)\([^()]*\)|searchParams\.get\([^()]*\))\.slice\(0,/;
 
 /** Cuts of text that holds only ASCII by construction, with the reason. */
 const ASCII_ONLY = new Map([
@@ -23,6 +23,10 @@ const ASCII_ONLY = new Map([
   ['packages/server/src/services/turnstile-state.js', 'letters, digits and hyphens only, kept by the replace before the cut'],
   ['packages/widget/src/browser/verify.js', 'letters, digits and hyphens only, kept by the replace before the cut'],
 ]);
+
+test('the search sees a query parameter cut with a plain slice', () => {
+  for (const line of ["key: q('key').slice(0, 200),", "const held = firstOf(req.query?.pa).slice(0, 1000);", "u.searchParams.get('t').slice(0, 9)"]) assert.match(line, CUT_AFTER_TEXT, line);
+});
 
 test('no text made by a text method is cut with a plain slice', () => {
   const all = readdirSync(join(ROOT, 'packages')).flatMap((pkg) => ['src', 'ui']

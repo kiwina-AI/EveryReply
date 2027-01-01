@@ -38,14 +38,14 @@ export function readSettings(raw, scriptSrc) {
   const q = (k) => (url ? url.searchParams.get(k) || '' : '');
   const tenant = TENANT_RE.test(str(cfg.tenant)) ? str(cfg.tenant) : '';
   const api = url ? url.origin : '';
-  const pa = q('pa').slice(0, 1000);
+  const pa = cut(q('pa'), 1000);
   return {
     tenant,
     api,
     frame: q('frame') === '1',
     preview: q('preview') === '1',
     pa: TICKET_RE.test(pa) ? pa : '',
-    key: q('key').slice(0, 200),
+    key: cut(q('key'), 200),
     title: chatTitle(cfg.title, cfg.name),
     opening: openingText(cfg),
     closed: cfg.closed === true,
