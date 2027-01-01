@@ -63,7 +63,7 @@ test('property: the voice check counts as a link exactly what the renderer draws
   const target = fc.constantFrom('https://www.bakery.example/m', ' https://www.bakery.example/m', 'https://www.bakery.example/m ', ' https://www.bakery.example/m ');
   fc.assert(fc.property(target, (t) => {
     const text = `Our menu is [here](${t}). You can order online now.`;
-    const drawn = /<a [^>]*>here<\/a>/.test(renderAnswerHtml(text));
+    const drawn = /<a /.test(renderAnswerHtml(text));
     const kept = checkVoice(text, []).text.includes('order online now');
     assert.equal(kept, drawn, t);
   }));
@@ -100,4 +100,18 @@ test('property: whether an order with no link of its own is kept never depends o
     assert.equal(first.includes(p), last.includes(p), `${first} | ${last}`);
     assert.ok(first.includes(p), 'an answer that links somewhere keeps every order');
   }));
+});
+
+test('property: an answer that gives a bare address links somewhere, and keeps its orders to act', async () => {
+  const fc = (await import('fast-check')).default;
+  const { checkVoice: voice } = await import('../src/answer-voice.js');
+  const { renderAnswerHtml } = await import('../src/answer-links.js');
+  const order = fc.constantFrom('You can order online.', 'Please book a table.', 'You can reserve a seat.');
+  const path = fc.stringMatching(/^[a-z0-9/-]{0,20}$/);
+  fc.assert(fc.property(order, path, fc.boolean(), (act, p, first) => {
+    const address = `https://shop.bakery.example/${p}`;
+    const text = first ? `Visit ${address}\n\n${act}` : `${act}\n\nVisit ${address}`;
+    assert.match(renderAnswerHtml(text), /<a /, 'the renderer draws no link');
+    assert.ok(voice(text).text.includes(act), `${JSON.stringify(text)}: the order was taken out of an answer that links`);
+  }), { numRuns: 300 });
 });

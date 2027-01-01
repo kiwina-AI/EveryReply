@@ -24,9 +24,10 @@ const ACTS = /\b(?:(?:order|book|apply|register|sign\s+up|reserve|subscribe|enro
 const ACTS_ALL = new RegExp(ACTS.source, 'gi');
 const WEB = /^https?:\/\//i;
 
-/** The links of a text as the renderer reads them, parentheses in an address included. @param {string} s */
+/** The links of a text as the renderer draws them, a bare address included, parentheses in an address included. @param {string} s */
 function webLinks(s) {
-  return tokenize(s).filter((t) => (t.kind === 'link' || t.kind === 'linkedImage') && WEB.test(t.target));
+  return tokenize(s).filter((t) => ((t.kind === 'link' || t.kind === 'linkedImage') && WEB.test(t.target))
+    || (t.kind === 'bare' && WEB.test(t.url)));
 }
 
 /** Every web address a text gives, as a link, a linked image, an image or bare. @param {string} s */
