@@ -377,3 +377,14 @@ test('property: a cut-off note of any length never takes the place of the answer
     assert.ok(d.answer.length <= ANSWER_TEXT_MAX);
   }), { numRuns: 200 });
 });
+
+test('property: a page that failed to read this turn is never the answer\'s source', async () => {
+  const fc = (await import('fast-check')).default;
+  const { deliverAnswer: deliver } = await import('../src/answer.js');
+  const page = fc.constantFrom('https://www.bakery.example/menu', 'https://www.bakery.example/hours', 'https://www.bakery.example/');
+  fc.assert(fc.property(page, fc.array(page), fc.array(page), (source, citable, failed) => {
+    const r = deliver('We open at nine.', { allowed: [], failed, grounds: '', citable, source, found: true, notFound: 'not found', cutOff: '' });
+    if (failed.includes(source)) assert.deepEqual(r.sources, [], `${source} failed and was cited`);
+    else assert.deepEqual(r.sources, citable.includes(source) ? [source] : []);
+  }), { numRuns: 500 });
+});

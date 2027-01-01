@@ -5,7 +5,7 @@ import { withoutKeys } from '../../../core/src/text.js';
 import { verifyRecord, dummyPasswordRecord, hashPassword } from '../auth/hash.js';
 import { checkPassword, MAX_PASSWORD_CHARS } from '../auth/password-rule.js';
 import { issueSession, clearSession } from '../auth/issue.js';
-import { readCookie, readSession, SESSION_COOKIE } from '../auth/session.js';
+import { namesCookie, readCookie, readSession, SESSION_COOKIE } from '../auth/session.js';
 import { changeFromAnotherSite } from '../auth/identify.js';
 import { clientIp } from '../http/client.js';
 import { cutText } from '../../../core/src/cut.js';
@@ -45,9 +45,10 @@ export function routes(ctx) {
       method: 'POST', url: '/api/logout', access: 'public',
       handler: async (req, reply) => {
         const token = readCookie(req.headers.cookie, SESSION_COOKIE);
-        // A sign-out sent by another site changes nothing, the cookie included.
-        if (token === null || changeFromAnotherSite(req)) return { ok: true };
-        const s = readSession(ctx.keys.session, token, nowS(ctx));
+        // A sign-out sent by another site changes nothing, the cookie included. A cookie that
+        // cannot be read ends no session, and is cleared all the same.
+        if (changeFromAnotherSite(req) || !namesCookie(req.headers.cookie, SESSION_COOKIE)) return { ok: true };
+        const s = token === null ? null : readSession(ctx.keys.session, token, nowS(ctx));
         if (s) {
           const admin = await store.getAdmin(s.uid);
           if (admin && admin.session_epoch === s.epoch) {

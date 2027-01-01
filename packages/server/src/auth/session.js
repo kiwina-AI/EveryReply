@@ -65,6 +65,14 @@ export function readCookie(header, name) {
   return null;
 }
 
+/** Whether the Cookie header carries a cookie of this name, readable or not. */
+export function namesCookie(header, name) {
+  return typeof header === 'string' && header.split(';').some((part) => {
+    const eq = part.indexOf('=');
+    return eq >= 0 && part.slice(0, eq).trim() === name;
+  });
+}
+
 /** Set-Cookie value for a session; maxAge 0 clears it. */
 export function sessionCookie(value, maxAge, secure) {
   return `${SESSION_COOKIE}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${Math.max(0, maxAge)}` + (secure ? '; Secure' : '');

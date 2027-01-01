@@ -96,3 +96,16 @@ test('the session cookie is marked Secure when the Host header names the Server 
     assert.equal(secureCookie({ headers: { host }, protocol: 'http', socket: {} }, ctx), true, host);
   }
 });
+
+test('a sign-out clears a session cookie that cannot be read', async () => {
+  const a = await answerApp({ allRoutes: true });
+  try {
+    for (const cookie of ['er_session=%E0%A4%A', 'theme=dark; er_session=%']) {
+      const out = await a.inject({ method: 'POST', url: '/api/logout', headers: { cookie, 'sec-fetch-site': 'same-origin' } });
+      assert.equal(out.statusCode, 200);
+      assert.match(String(out.headers['set-cookie']), /^er_session=; .*Max-Age=0/, `${cookie}: the cookie was left in place`);
+    }
+    const none = await a.inject({ method: 'POST', url: '/api/logout', headers: { cookie: 'theme=dark', 'sec-fetch-site': 'same-origin' } });
+    assert.equal(none.headers['set-cookie'], undefined, 'a request with no session cookie is given one to clear');
+  } finally { await a.close(); }
+});

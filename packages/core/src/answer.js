@@ -13,7 +13,7 @@ export const TRUNCATION_REASONS = Object.freeze(['max_tokens', 'length', 'max_ou
 /**
  * @typedef {object} DeliveryContext
  * @property {Iterable<string>} allowed      addresses the answer may link to
- * @property {Iterable<string>} [failed]     pages that failed to read this turn (never allowed)
+ * @property {Iterable<string>} [failed]     pages that failed to read this turn (never allowed, never cited)
  * @property {string} grounds                text a phone number or email must appear in
  * @property {Iterable<string>} citable      addresses that may be cited as the source
  * @property {Iterable<{label:string, url:string}>} [offered] the links the model was shown, with their labels
@@ -120,7 +120,8 @@ export function deliverAnswer(text, c) {
     answer = next;
   }
   const note = noted ? String(c.cutOff) : '';
-  const citable = new Set(addressesOf(c.citable));
+  // A page that failed to read this turn is never cited, as it is never linked.
+  const citable = new Set(addressesOf(c.citable).filter((u) => !failed.has(u)));
   const source = typeof c.source === 'string' ? c.source : '';
   const sources = source && citable.has(source) ? [source] : [];
   if (sources.length) trace.cited = source;
