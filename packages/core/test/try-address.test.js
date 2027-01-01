@@ -5,7 +5,8 @@ import fc from 'fast-check';
 import { checkSiteAddress, acceptableHost, displayHost, demoHost } from '../src/try/address.js';
 import { decodeLabel } from '../src/try/punycode.js';
 
-const label = fc.stringMatching(/^[a-z0-9]([a-z0-9-]{0,10}[a-z0-9])?$/);
+// Hyphens in the third and fourth places are reserved for encoded labels ("xn--0" is no name): never a plain label.
+const label = fc.stringMatching(/^[a-z0-9]([a-z0-9-]{0,10}[a-z0-9])?$/).filter((l) => l.slice(2, 4) !== '--');
 const tld = fc.stringMatching(/^[a-z]{2,6}$/);
 
 test('property: a dotted name with a letter ending becomes its https origin with a trailing slash', () => {

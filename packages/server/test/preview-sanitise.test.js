@@ -34,7 +34,7 @@ function assertInert(out) {
   for (const el of elements(out)) {
     const tag = el.tagName.toLowerCase();
     if (tag === 'script') assert.ok(ours(el), 'only the injected widget script');
-    assert.ok(!['iframe', 'object', 'embed', 'frame', 'frameset', 'portal', 'handler', 'listener', 'discard', 'noscript'].includes(tag), tag);
+    assert.ok(!['iframe', 'object', 'embed', 'frame', 'frameset', 'portal', 'handler', 'listener', 'discard', 'noscript', 'applet', 'param'].includes(tag), tag);
     for (const a of el.attrs) {
       assert.ok(!localName(a).startsWith('on'), `handler ${fullName(a)}`);
       assert.ok(!['srcdoc', 'referrerpolicy', 'ping'].includes(localName(a)), fullName(a));
@@ -97,7 +97,7 @@ test('rules 5 to 7, 9 and 11: srcdoc, refresh, base, nested documents and referr
   const out = clean('<head><base href="https://evil.example.com/"><meta http-equiv="Refresh" content="0;url=https://x.example.com">'
     + '<meta name="referrer" content="unsafe-url"><meta http-equiv="referrer" content="x"></head><body>'
     + '<iframe srcdoc="<script>a()</script>" src="https://x.example.com"><p>fallback</p></iframe>'
-    + '<object data="https://x.example.com/a.svg"><b>obj</b></object><embed src="a.swf"><portal src="x"></portal>'
+    + '<object data="https://x.example.com/a.svg"><param name="movie" value="https://x.example.com/a.swf"><b>obj</b></object><embed src="a.swf"><portal src="x"></portal>'
     + '<frameset><frame src="x"></frameset><img src="a.png" referrerpolicy="unsafe-url"></body>');
   assertInert(out);
   assert.doesNotMatch(out, /evil\.example\.com|Refresh|unsafe-url|srcdoc/);

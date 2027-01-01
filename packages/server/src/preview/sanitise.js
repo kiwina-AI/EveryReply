@@ -13,7 +13,7 @@ export const MAX_PASSES = 8;
 const MAX_DEPTH = 1500;
 const HTML_NS = /** @type {any} */ ('http://www.w3.org/1999/xhtml');
 const REMOVE = new Set(['script', 'handler', 'listener', 'discard', 'frameset', 'frame', 'embed', 'portal',
-  'base', 'applet']);
+  'base', 'applet', 'param']);
 const UNWRAP = new Set(['noscript', 'object']);
 export const UNLOCK_CSS = 'html,body{overflow:auto!important;max-height:none!important}'
   + 'a{pointer-events:none!important;cursor:default!important}'

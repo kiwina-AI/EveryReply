@@ -10,7 +10,7 @@ import { t } from './text.js';
 const CLIP_PATH = 'M21 11l-8.5 8.5a5 5 0 01-7-7L14 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 6';
 const ACCEPT = 'image/png,image/jpeg,image/gif,image/webp,application/pdf,text/plain';
 
-/** The attach control's icon, path for path from ASSETS icons/widget-attach.svg. */
+/** The attach control's icon. */
 function clipIcon() {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
