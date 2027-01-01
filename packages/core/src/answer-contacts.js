@@ -94,10 +94,18 @@ const WWW = /(?<![\p{L}\p{N}_.@/-])www\.[^\s<>()[\]"']+/giu;
 /** The host of a www. address names a domain: labels of letters, digits and hyphens, and a top level of letters. */
 const WEB_HOST = /^www\.(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?\.)*\p{L}{2,}(?=[/?#:]|$)/iu;
 
+/** A run that may be a host followed by a path, never part of a longer word. */
+const HOST_PATH = /(?<![\p{L}\p{N}_.@/-])[\p{L}\p{N}][\p{L}\p{N}.-]*\/[^\s<>()[\]"']*/giu;
+/** A host of labels and a top level of letters, then its path. */
+const BARE_HOST = /^(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?\.)+\p{L}{2,}\//iu;
+
 /** The spans of the web addresses written without a scheme (www.bakery.example/02079460123): web addresses too, on both sides. @param {string} s */
 function wwwSpans(s) {
   // Only a host a browser would open is a web address: www.020-7946-0999 is a number written after www.
-  return [...s.matchAll(WWW)].filter((m) => WEB_HOST.test(m[0])).map((m) => [m.index, m.index + m[0].length]);
+  const www = [...s.matchAll(WWW)].filter((m) => WEB_HOST.test(m[0]));
+  // A host with a path and no www. (bakery.example/p/02079460123) is a web address as well.
+  const bare = [...s.matchAll(HOST_PATH)].filter((m) => BARE_HOST.test(m[0]));
+  return [...www, ...bare].map((m) => [/** @type {number} */ (m.index), /** @type {number} */ (m.index) + m[0].length]);
 }
 
 /** The text with every web address blanked, positions kept. @param {string} s */

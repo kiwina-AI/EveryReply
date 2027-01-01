@@ -33,7 +33,7 @@ export function bareStartsAt(s, i) {
 function readTarget(s, i) {
   if (s[i] !== '(') return null;
   let depth = 0;
-  const lim = Math.min(s.length, i + 1 + URL_MAX);
+  const lim = Math.min(s.length, i + 2 + URL_MAX);
   for (let j = i + 1; j < lim; j++) {
     const c = s[j];
     if (STOP.test(c)) return null;

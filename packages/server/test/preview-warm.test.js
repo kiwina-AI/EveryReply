@@ -106,3 +106,15 @@ test('GET /api/me prepares the preview for a signed-in person and for nobody els
     assert.equal(calls, 1, 'signed in');
   } finally { await s.close(); }
 });
+
+test('the warm-up remembers only the first site\'s current address, however often the address changes', async () => {
+  const sites = [{ id: 's1', site_url: 'https://www.bakery.example/' }];
+  const w = setup({ sites, page: RICH });
+  for (let i = 0; i < 50; i++) {
+    sites[0].site_url = `https://www.bakery.example/v${i}/`;
+    w.warm();
+    await settle(w);
+    w.advance(LOCKOUT_MS + 1);
+  }
+  assert.equal(w.warm.remembered(), 1);
+});

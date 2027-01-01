@@ -10,7 +10,7 @@ export const MEMORY_MS = 5 * 60000;
  *   renders:{configured:boolean, freshEntry(url:string):boolean, needsRendering(html:string, url:string):boolean,
  *     start(url:string, html:string):Promise<any>},
  *   readHome:(site:any) => Promise<{url:string, text:string}>, now?:() => number, log?:any}} deps
- * @returns {(() => void) & {settled:() => Promise<void>}}
+ * @returns {(() => void) & {settled:() => Promise<void>, remembered:() => number}}
  */
 export function createWarmUp({ store, renders, readHome, now = Date.now, log = null }) {
   let running = null;
@@ -23,6 +23,8 @@ export function createWarmUp({ store, renders, readHome, now = Date.now, log = n
     const first = (await store.listTenants())[0];
     if (!first || !first.site_url) return;
     const siteUrl = first.site_url;
+    // Only the first site's current address is remembered: an address it no longer has is forgotten.
+    if (!memory.has(siteUrl)) memory.clear();
     const m = memory.get(siteUrl) ?? {};
     if (m.landed && renders.freshEntry(m.landed)) return;
     if (m.quietUntil !== undefined && now() < m.quietUntil) return;
@@ -49,5 +51,7 @@ export function createWarmUp({ store, renders, readHome, now = Date.now, log = n
   };
   /** Resolves when the warm-up in progress (if any) has finished; for tests. */
   warm.settled = () => running ?? Promise.resolve();
+  /** The addresses remembered; for tests. */
+  warm.remembered = () => memory.size;
   return warm;
 }
