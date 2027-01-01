@@ -49,11 +49,16 @@ export function clientIp(req) {
 /** The request protocol, following X-Forwarded-Proto only from a trusted peer. */
 export function requestProtocol(req) { return req.protocol === 'https' ? 'https' : 'http'; }
 
-/** The Host header as sent; read only for the secure-cookie rule. */
+/** The Host header when it names a bare host and port, lower-cased; otherwise an empty string. */
 export function requestHost(req) {
   const h = req.headers.host;
-  return typeof h === 'string' ? h.toLowerCase() : '';
+  // Only a bare host and port is a host: "er.kiwina.ai@evil.example" or "a/b" names none, and no
+  // address built from the header can point anywhere but the host the header names.
+  return typeof h === 'string' && BARE_HOST.test(h) ? h.toLowerCase() : '';
 }
+
+/** A name, an IPv4 address or a bracketed IPv6 address, then an optional port. */
+const BARE_HOST = /^(?:[a-z0-9_.-]{1,253}|\[[0-9a-f:.]{2,45}\])(?::\d{1,5})?$/i;
 
 /**
  * The host and port a Host header names, the default port of its scheme left out: er.kiwina.ai:443

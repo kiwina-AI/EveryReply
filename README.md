@@ -86,6 +86,10 @@ The setup link appears in the output. Data is stored in the `data` folder, or in
 4. **Add your own answers.** On the **Curated answers** screen, select **AI Generate** to obtain an initial set of answers drafted from your website, then correct them or write your own.
 5. **Place the chat window on your website.** The **Widget installation** screen displays a short piece of code. Paste it into your website, immediately before the closing body tag. Most website builders, including WordPress, Wix, Shopify and Squarespace, provide a place for code of this kind.
 
+## Hosting EveryReply
+
+You can also host EveryReply for free, without a server of your own. The guide [How to set up a serverless and free EveryReply](https://kiwina.ai/blog/how-to-set-up-a-serverless-and-free-everyreply) explains each step.
+
 ## Points to note
 
 - **The assistant answers only from your website, your uploaded documents and your own answers.** Where it cannot find an answer, it says so rather than guessing.
