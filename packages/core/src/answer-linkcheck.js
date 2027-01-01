@@ -34,22 +34,28 @@ export function distanceWithin(x, y, max, work = { chars: Infinity }) {
   // Charged for the work it does: a row of the table, or sixteen characters of the shared ends.
   work.chars -= Math.ceil((head + tail) / 16);
   const over = max + 1;
-  let prev = Array.from({ length: b.length + 2 }, (_, j) => (j <= max ? j : over));
-  let cur = new Array(b.length + 2).fill(over);
+  let prev = new Int32Array(b.length + 2).fill(over);
+  for (let j = 0; j <= Math.min(max, b.length + 1); j++) prev[j] = j;
+  let cur = new Int32Array(b.length + 2).fill(over);
   for (let i = 1; i <= a.length; i++) {
     if (--work.chars < 0) return Infinity;
     const lo = Math.max(1, i - max), hi = Math.min(b.length, i + max);
     cur[0] = i <= max ? i : over;
     cur[lo - 1] = lo - 1 === 0 ? cur[0] : over;
     let rowMin = cur[0];
+    const ca = a.charCodeAt(i - 1);
     for (let j = lo; j <= hi; j++) {
-      const v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1), over);
+      let v = prev[j - 1] + (ca === b.charCodeAt(j - 1) ? 0 : 1);
+      const up = prev[j] + 1, left = cur[j - 1] + 1;
+      if (up < v) v = up;
+      if (left < v) v = left;
+      if (over < v) v = over;
       cur[j] = v;
       if (v < rowMin) rowMin = v;
     }
     cur[hi + 1] = over;
     if (rowMin > max) return Infinity;
-    [prev, cur] = [cur, prev];
+    const row = prev; prev = cur; cur = row;
   }
   return prev[b.length] <= max ? prev[b.length] : Infinity;
 }
