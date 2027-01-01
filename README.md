@@ -95,7 +95,7 @@ The setup link appears in the output. Data is stored in the `data` folder, or in
 
 ## Hosting EveryReply
 
-You can also host EveryReply for free, without a server of your own. The guide [How to set up a serverless and free EveryReply](https://kiwina.ai/blog/how-to-set-up-a-serverless-and-free-everyreply) explains each step.
+You can also host EveryReply mostly for free. The guide [How to set up a serverless and free EveryReply](https://kiwina.ai/blog/how-to-set-up-a-serverless-and-free-everyreply) explains each step.
 
 ## API
 
