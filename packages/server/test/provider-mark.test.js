@@ -23,7 +23,7 @@ globalThis.fetch = async (url, init) => {
   const path = asked.endsWith('strings.json') ? join(ROOT, 'packages/core/strings.json') : asked;
   return new Response(await readFile(path), { status: 200, headers: { 'content-type': 'application/json' } });
 };
-const { navDot } = await import('../../../packages/server/ui/console/shell/readouts.js');
+const { navDot, modelChip } = await import('../../../packages/server/ui/console/shell/readouts.js');
 globalThis.fetch = realFetch;
 
 /** The fact that decides the colour: a question can reach a model at all. */
@@ -38,7 +38,8 @@ async function look(env) {
     const r = await app.inject({ method: 'GET', url: '/api/llm', headers: { cookie: app.cookie } });
     assert.equal(r.statusCode, 200, 'the provider readout can be read');
     const llm = r.json();
-    return { llm, dot: navDot({ llm, screens: {}, sites: [], current: null }, 'provider'), answers: canAnswer(app.ctx.config, env.LLM_PROVIDER) };
+    const st = { llm, screens: {}, sites: [], current: null };
+    return { llm, dot: navDot(st, 'provider'), chip: modelChip(st)?.cls, answers: canAnswer(app.ctx.config, env.LLM_PROVIDER) };
   } finally { await app.close(); }
 }
 
@@ -52,6 +53,7 @@ const ENVS = [
   ['Cloudflare without its account', { LLM_PROVIDER: 'cloudflare', LLM_MODEL: 'm', LLM_API_KEY: KEY }],
   ['a complete provider with no backup', { LLM_PROVIDER: 'anthropic', LLM_MODEL: 'claude-opus-5-5', LLM_API_KEY: KEY }],
   ['a complete provider and a complete backup', { LLM_PROVIDER: 'anthropic', LLM_MODEL: 'claude-opus-5-5', LLM_API_KEY: KEY, LLM_FALLBACK_PROVIDER: 'openai', LLM_FALLBACK_MODEL: 'gpt-4o-mini', LLM_FALLBACK_API_KEY: KEY }],
+  ['a primary without its key and a complete backup', { LLM_PROVIDER: 'anthropic', LLM_MODEL: 'claude-opus-5-5', LLM_FALLBACK_PROVIDER: 'openai', LLM_FALLBACK_MODEL: 'gpt-4o-mini', LLM_FALLBACK_API_KEY: KEY }],
   ['no primary, a complete backup alone', { LLM_FALLBACK_PROVIDER: 'openai', LLM_FALLBACK_MODEL: 'gpt-4o-mini', LLM_FALLBACK_API_KEY: KEY }],
 ];
 
@@ -92,4 +94,11 @@ test('the sidebar reads the fact and does not rebuild it', async () => {
   const src = await readFile(join(ROOT, 'packages/server/ui/console/shell/readouts.js'), 'utf8');
   const block = src.slice(src.indexOf("if (screen === 'provider')"), src.indexOf("if (screen === 'security')"));
   assert.ok(block.includes('answers_possible'), 'the provider dot must read the server\'s own answer, not the pieces of the form');
+});
+
+test('the model chip is red exactly when the sidebar dot is', async () => {
+  for (const [name, env] of ENVS) {
+    const { dot, chip } = await look(env);
+    assert.equal(chip === 'down', dot === 'dot bad', `${name}: the model chip is ${JSON.stringify(chip)} and the sidebar dot ${JSON.stringify(dot)}`);
+  }
 });

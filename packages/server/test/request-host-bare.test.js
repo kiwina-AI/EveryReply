@@ -30,5 +30,7 @@ test('a host with credentials, a path or a second host is no host', () => {
 test('the Preview page never loads the widget from a host named after an at-sign', async () => {
   const { readFileSync } = await import('node:fs');
   const src = readFileSync(new URL('../src/routes/preview.js', import.meta.url), 'utf8');
-  assert.match(src, /requestHost\(req\)/);
+  assert.match(src, /outboundOrigin\(ctx, req\)/);
+  const rule = readFileSync(new URL('../src/http/outbound-origin.js', import.meta.url), 'utf8');
+  assert.match(rule, /requestHost\(req\)/);
 });

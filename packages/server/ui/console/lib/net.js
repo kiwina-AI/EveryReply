@@ -23,7 +23,7 @@ export function request(path, opts = {}) {
   return fetch(path, { ...opts, headers, credentials: 'same-origin', keepalive: outlivesPage(opts) });
 }
 
-export class ApiError extends Error {
+class ApiError extends Error {
   constructor(message, status, body) { super(message); this.status = status; this.body = body; }
 }
 

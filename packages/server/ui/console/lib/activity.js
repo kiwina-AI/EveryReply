@@ -14,7 +14,7 @@ export function storedNumber(key) {
   } catch (err) { return null; /* storage refused: the tab uses its own figure */ }
 }
 
-export function lastSeen() { return Math.max(own, storedNumber(KEY) ?? 0); }
+function lastSeen() { return Math.max(own, storedNumber(KEY) ?? 0); }
 
 /** Milliseconds since the person last used any console window, never negative. */
 export function idleMs() { return Math.max(0, Date.now() - lastSeen()); }

@@ -11,6 +11,7 @@ import { servicesOf } from '../services/index.js';
 import { bodyObject } from '../services/request-shape.js';
 import { answersOf } from '../answers/service.js';
 import { answerAdmitted } from '../answers/ask-flow.js';
+import { outboundOrigin } from '../http/outbound-origin.js';
 import { previewOf, sessionIdOf, siteForVisitor } from '../answers/visitor.js';
 import { admissionFault } from '../../../core/src/try/ask.js';
 import { EMPTY_QUESTION_KEY } from '../../../core/src/try/host-choices.js';
@@ -79,7 +80,7 @@ export function routes(ctx) {
           if (refusal) return reply.code(refusal.status ?? 200).send(refusal.body);
         }
         const history = await acceptHistory(b.history, site.id, ctx.keys.turn);
-        const out = await answerAdmitted(ctx, { site, question, history, admission, staff, preview, record, demo, channel, sessionId, started });
+        const out = await answerAdmitted(ctx, { site, question, history, admission, staff, preview, record, demo, channel, sessionId, started, origin: outboundOrigin(ctx, req) });
         return reply.code(out.status).send(out.body);
       } finally {
         await admission.release();

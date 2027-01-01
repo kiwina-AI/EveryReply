@@ -5,7 +5,7 @@
 import { t } from '../../../core/src/strings.js';
 import { headersFor } from '../../../core/src/headers.js';
 import { cutText } from '../../../core/src/cut.js';
-import { requestHost, requestProtocol } from '../http/client.js';
+import { outboundOrigin } from '../http/outbound-origin.js';
 import { SITE_ID } from '../preview/tickets.js';
 import { previewShell } from '../pages/preview-shell.js';
 
@@ -21,18 +21,6 @@ function refuseDocument(req, reply) {
   return reply.code(302).header('Location', '/').header('Cache-Control', 'no-store').send('');
 }
 
-/** The origin the widget is served from: the Server Address, else this request's own. */
-function widgetOriginOf(ctx, req) {
-  const configured = ctx.publicOrigin();
-  if (configured) return configured;
-  try {
-    const u = new URL(`${requestProtocol(req)}://${requestHost(req)}`);
-    return u.host ? u.origin : null;
-  } catch (err) {
-    if (err instanceof TypeError) return null;
-    throw err;
-  }
-}
 
 export function routes(ctx) {
   // The server's one ticket factory and Preview service (wireServer), read per
@@ -107,7 +95,7 @@ export function routes(ctx) {
         if (!SITE_ID.test(id)) return reply.code(400).send(badId());
         const a = await sessionOrTicket(req, id);
         if (!a) return refuseDocument(req, reply);
-        const origin = widgetOriginOf(ctx, req);
+        const origin = outboundOrigin(ctx, req);
         if (!origin) return reply.code(400).header('Content-Type', 'text/plain; charset=utf-8').send('');
         // No ask ticket in the page: the page's own styles can read an attribute. The
         // widget's frame asks the top window for one, as it does to renew it.

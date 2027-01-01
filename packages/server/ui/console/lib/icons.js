@@ -7,18 +7,13 @@ import { update } from './store.js';
 
 const cache = new Map();
 const pending = new Set();
-let waiting = 0;
-
-/** Resolves when every icon asked for so far has arrived. */
-export function iconsSettled() { return waiting === 0; }
 
 function load(name) {
   if (pending.has(name)) return;
   pending.add(name);
-  waiting += 1;
   request(`/ui/assets/icons/${name}.svg`).then((r) => r.text()).then((text) => {
     cache.set(name, text.trim());
-  }).catch(() => cache.set(name, '')).finally(() => { waiting -= 1; update(); });
+  }).catch(() => cache.set(name, '')).finally(() => { update(); });
 }
 
 /**
@@ -34,9 +29,6 @@ export function icon(name, o = {}) {
   if (size) out = out.replace(/\swidth="[^"]*"/, () => ` width="${size}"`).replace(/\sheight="[^"]*"/, () => ` height="${size}"`);
   return unsafeHTML(out);
 }
-
-/** Preloads icons, for a first paint with every glyph in place. */
-export function preload(names) { names.forEach(load); }
 
 /** The raw markup of an icon file, or '' until it has arrived. */
 export function iconMarkup(name) {

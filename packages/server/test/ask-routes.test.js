@@ -153,6 +153,17 @@ test('a curated file is appended to the stored transcript as a link', async () =
   } finally { await a.close(); }
 });
 
+test('with no Server Address a curated file is still linked, on the origin the question reached', async () => {
+  const a = await answerApp({ env: { PUBLIC_URL: '' } });
+  try {
+    const o = await a.store.addOverride(a.site.id, { question: 'Menu please', answer: 'Here it is.' });
+    await a.store.setOverrideAttachment(a.site.id, o.id, { id: '11111111-2222-4333-8444-555555555555', name: 'menu.pdf', mime: 'application/pdf', inline: false, size: 10 });
+    const r = await askAs(a, { question: 'menu please' }, { host: 'chat.bakery.example:8443' });
+    assert.equal(r.body.attachment?.url, `http://chat.bakery.example:8443/api/tenants/${a.site.id}/answer-files/${o.id}`);
+    assert.equal((await turns(a))[0].answer, `Here it is.\n\n[menu.pdf](${r.body.attachment.url})`);
+  } finally { await a.close(); }
+});
+
 test('demonstrations: no Try feature is an unknown site; its refusal and its store fault pass through', async () => {
   const a = await answerApp({ site: { expires_at: new Date(Date.now() + 3600_000).toISOString() } });
   try {

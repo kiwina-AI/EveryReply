@@ -9,7 +9,7 @@ import { learnWarning } from '../../../core/src/readability.js';
 import { THIN_CATALOGUE } from '../../../core/src/catalogue.js';
 import { displayTitle } from '../../../core/src/enrich.js';
 import { normaliseExcludes, isTooBroad, ruleMatcher, unmatchedRules, searchLimitOf } from '../../../core/src/excludes.js';
-import { requestProtocol, requestHost } from '../http/client.js';
+import { outboundOrigin } from '../http/outbound-origin.js';
 import { sitesOf } from '../sites/index.js';
 import { siteRoute, siteIdOf } from '../sites/site-route.js';
 import { robotsModeOf, consentOf, countReadable } from '../sites/learn.js';
@@ -28,10 +28,10 @@ function readFailure(err, siteUrl, log) {
 /** The thin-catalogue sentence for a count, or null. @param {number} n */
 const thin = (n) => (n <= THIN_CATALOGUE ? tn('api.tenants.thin-index', n) : null);
 
-/** The embed snippet: the Server Address, else this request's scheme, host and port. */
+/** The embed snippet: the Server Address, else this request's scheme, host and port; null when the request names no host. */
 function embedOf(ctx, req, id) {
-  const origin = ctx.publicOrigin?.() || `${requestProtocol(req)}://${requestHost(req)}`;
-  return `<script src="${origin}/widget.js?tenant=${id}" async></script>`;
+  const origin = outboundOrigin(ctx, req);
+  return origin === null ? null : `<script src="${origin}/widget.js?tenant=${id}" async></script>`;
 }
 
 /** The "Invalid URL" body. */

@@ -21,7 +21,7 @@ export class ModelRefused extends Error {
 /**
  * @param {any} ctx
  * @param {{site:any, question:string, history:any[], admission:any, staff:boolean, preview:boolean, record?:boolean, demo:boolean,
- *   channel:'widget'|'voice', sessionId:string|null, started:number}} o
+ *   channel:'widget'|'voice', sessionId:string|null, started:number, origin:string|null}} o
  * @returns {Promise<{status:number, body:any}>}
  */
 export async function answerAdmitted(ctx, o) {
@@ -47,7 +47,7 @@ export async function answerAdmitted(ctx, o) {
     result = await svc.run(() => answerQuestion({
       site, question, history, curated, documents,
       searchLimit: searchLimitOf(site.search_limit, ctx.config),
-      publicOrigin: typeof ctx.publicOrigin === 'function' ? ctx.publicOrigin() : null,
+      publicOrigin: o.origin,
     }, { model, readPage: svc.readerFor(site), scope: { tenantId: site.id, demo: o.demo }, onReach }));
   } catch (err) {
     if (err instanceof ModelRefused) {

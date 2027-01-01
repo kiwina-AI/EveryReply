@@ -3,7 +3,7 @@
 const loads = new Map();
 
 /** Resolves with window[name] once /vendor/... has run. */
-export function classicScript(src, name) {
+function classicScript(src, name) {
   if (!loads.has(src)) {
     loads.set(src, new Promise((resolve, reject) => {
       const s = document.createElement('script');

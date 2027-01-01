@@ -48,11 +48,6 @@ export async function loadScreen(screen, read, { quiet = false } = {}) {
   }
 }
 
-/** Sets one field's note (tone ok | warn | bad | '') through the scope. */
-export function note(scope, screen, field, text, tone = '') {
-  scope.paint((s) => { slot(s, screen).notes[field] = text ? { text, tone } : null; });
-}
-
 /** Renders a note as the console's inline status text. */
 export function noteView(n) {
   if (!n) return nothing;

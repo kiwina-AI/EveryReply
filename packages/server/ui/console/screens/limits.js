@@ -19,10 +19,18 @@ function spendValue() {
   return JSON.stringify({ amount: v('lim-amount').trim(), currency: v('lim-currency'), window: v('lim-window') });
 }
 
+/** The spending row as the screen shows a stored ceiling: the form every save is compared in. @param {any} d */
+function storedSpend(d) {
+  const sp = d?.spend;
+  return JSON.stringify({ amount: sp ? Number(sp.amount).toFixed(2) : '', currency: sp?.currency || 'USD', window: sp?.window || 'day' });
+}
+
+/** The visitor limit as the screen shows the stored value. @param {any} d */
+function storedVisitor(d) { return d?.questions_per_visitor == null ? '' : String(d.questions_per_visitor); }
+
 function seedAll(s, d) {
-  const sp = d.spend;
-  seed(s, SCREEN, 'spend', JSON.stringify({ amount: sp ? Number(sp.amount).toFixed(2) : '', currency: sp?.currency || 'USD', window: sp?.window || 'day' }));
-  seed(s, SCREEN, 'visitor', d.questions_per_visitor == null ? '' : String(d.questions_per_visitor));
+  seed(s, SCREEN, 'spend', storedSpend(d));
+  seed(s, SCREEN, 'visitor', storedVisitor(d));
 }
 
 async function put(scope, body) {
@@ -33,13 +41,9 @@ async function put(scope, body) {
 
 const saveSpend = autosave(SCREEN, 'spend', async (scope, value) => {
   const v = JSON.parse(value);
-  await put(scope, { spend: v.amount === '' ? null : { amount: Number(v.amount), currency: v.currency, window: v.window } });
-  return value;
+  return storedSpend(await put(scope, { spend: v.amount === '' ? null : { amount: Number(v.amount), currency: v.currency, window: v.window } }));
 });
-const saveVisitor = autosave(SCREEN, 'visitor', async (scope, value) => {
-  await put(scope, { questions_per_visitor: String(value).trim() });
-  return value;
-});
+const saveVisitor = autosave(SCREEN, 'visitor', async (scope, value) => storedVisitor(await put(scope, { questions_per_visitor: String(value).trim() })));
 const spendEvent = () => ({ target: { value: spendValue() } });
 
 async function choose(on) {

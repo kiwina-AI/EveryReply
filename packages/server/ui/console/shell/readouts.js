@@ -22,7 +22,8 @@ export function modelChip(s) {
   const p = l.primary || {};
   const configured = !keyMissing(p) && !(p.missing || []).length;
   const dead = primaryFailing(l) !== null;
-  const cls = !configured || dead ? 'down' : '';
+  // Red only when no question can be answered, by the rule the sidebar dot follows; amber while the backup answers for a primary that cannot.
+  const cls = !l.answers_possible ? 'down' : !configured || dead ? 'warn' : '';
   const model = configured && p.model && p.model !== '(provider default)' ? t('console.shell.model-chip.model', { model: p.model })
     : t('console.shell.model-chip.not-configured');
   return { cls, model, noBackup: !l.fallback };
