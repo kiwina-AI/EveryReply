@@ -12,7 +12,7 @@ import { randomBytes } from 'node:crypto';
 import fc from 'fast-check';
 import { createContext, wireServer } from '../src/server.js';
 import { buildApp } from '../src/http/app.js';
-import { redactQuery } from '../src/http/log-redact.js';
+import { redactQuery, redactPath } from '../src/http/log-redact.js';
 
 /** Every [method, path] the app registers, read from its own printed tree. */
 function registered(text) {
@@ -93,4 +93,20 @@ test('a logged parameter keeps its value only in the shape the parameter takes, 
     assert.equal(out.includes(secret), false, out);
   }), { numRuns: 300 });
   assert.equal(redactQuery('/x?tenant=7d3f0b1c-1111-4222-8333-944455556666&error=access_denied&download=1'), 'tenant=7d3f0b1c-1111-4222-8333-944455556666&error=access_denied&download=1');
+});
+
+test('a key percent-encoded once or twice into a path segment or a parameter name never reaches the log', () => {
+  const key = fc.constantFrom('sk-', 'sk-ant-', 'ghp_', 'xoxb-').chain((p) => fc.stringMatching(/^[A-Za-z0-9]{24,40}$/).map((r) => p + r));
+  const every = (t) => [...t].map((c) => '%' + c.charCodeAt(0).toString(16).padStart(2, '0')).join('');
+  const encodings = [(t) => every(t), (t) => every(t).replace(/%/g, '%25'), (t) => encodeURIComponent(t)];
+  fc.assert(fc.property(key, fc.constantFrom(...encodings.keys()), (secret, i) => {
+    const enc = encodings[i](secret);
+    const logged = redactPath(`/api/tenants/${enc}/x`) + ' ' + redactQuery(`/api/x?${enc}=1`);
+    for (let d = logged, n = 0; n < 4; n++) {
+      assert.equal(d.includes(secret), false, logged);
+      try { d = decodeURIComponent(d); } catch { break; }
+    }
+  }), { numRuns: 300 });
+  assert.equal(redactPath('/api/tenants/7d3f0b1c-1111-4222-8333-944455556666/docs'), '/api/tenants/7d3f0b1c-1111-4222-8333-944455556666/docs');
+  assert.equal(redactPath('/menu%20card/a%'), '/menu%20card/a%');
 });

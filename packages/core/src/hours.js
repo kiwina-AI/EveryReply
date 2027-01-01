@@ -25,7 +25,8 @@ function zoneKnown(tz) {
 export function checkZone(input) {
   const tz = typeof input === 'string' && input.trim() ? input.trim() : DEFAULT_TZ;
   const plain = tz === 'UTC' || tz === 'GMT';
-  if (!plain && (/^[+-]/.test(tz) || !tz.includes('/'))) return { ok: false, error: t('api.error.hours.tz-offset', { tz }) };
+  // Etc/GMT+5 names a fixed offset as an IANA name does: wrong for half the year like +05:00.
+  if (!plain && (/^[+-]/.test(tz) || !tz.includes('/') || /^Etc\/GMT[+-]0*[1-9]/i.test(tz))) return { ok: false, error: t('api.error.hours.tz-offset', { tz }) };
   if (!zoneKnown(tz)) return { ok: false, error: t('api.error.hours.tz-unknown', { tz }) };
   return { ok: true, tz };
 }

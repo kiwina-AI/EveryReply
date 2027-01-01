@@ -18,7 +18,28 @@ const KEEP = Object.freeze({
  * @param {unknown} path
  */
 export function redactPath(path) {
-  return String(path ?? '').split('/').map((seg) => (isId(seg) ? seg : withoutKeys(seg))).join('/');
+  return String(path ?? '').split('/').map((seg) => (isId(seg) ? seg : filtered(seg))).join('/');
+}
+
+/** Percent-decoding passes a logged part is read through: a key encoded twice is still seen. */
+const DECODE_PASSES = 4;
+
+/**
+ * A part of an address as logged: the credential filter judges the part as written and as every
+ * percent-decoding of it, and a part that hides a key in any of them is logged filtered and decoded.
+ * @param {string} part
+ */
+function filtered(part) {
+  let text = part;
+  for (let i = 0; i <= DECODE_PASSES; i++) {
+    const clean = withoutKeys(text);
+    if (clean !== text) return clean;
+    let next;
+    try { next = decodeURIComponent(text); } catch { return withoutKeys(part); }
+    if (next === text) break;
+    text = next;
+  }
+  return withoutKeys(part);
 }
 
 /** A query string as logged. @param {string} rawUrl */
@@ -31,6 +52,6 @@ export function redactQuery(rawUrl) {
     const value = eq < 0 ? '' : pair.slice(eq + 1);
     const shape = Object.hasOwn(KEEP, name) ? KEEP[/** @type {keyof typeof KEEP} */ (name)] : null;
     if (shape && (eq < 0 || shape(value))) return pair;
-    return `${withoutKeys(name)}=<redacted>`;
+    return `${filtered(name)}=<redacted>`;
   }).join('&');
 }

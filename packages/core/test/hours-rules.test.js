@@ -25,7 +25,8 @@ test('property: parseTime accepts exactly the valid minute counts', () => {
 test('zones: IANA names, UTC and GMT accepted; offsets, abbreviations and unknown names refused', () => {
   assert.deepEqual(checkZone(''), { ok: true, tz: 'Asia/Jerusalem' });
   for (const z of ['UTC', 'GMT', 'Europe/London']) assert.equal(checkZone(z).ok, true, z);
-  for (const z of ['+03:00', '-5', 'EST', 'IST']) assert.deepEqual(checkZone(z), { ok: false, error: t('api.error.hours.tz-offset', { tz: z }) });
+  for (const z of ['Etc/UTC', 'Etc/GMT', 'Etc/GMT+0']) assert.equal(checkZone(z).ok, true, z);
+  for (const z of ['+03:00', '-5', 'EST', 'IST', 'Etc/GMT+5', 'Etc/GMT-14', 'etc/gmt-2']) assert.deepEqual(checkZone(z), { ok: false, error: t('api.error.hours.tz-offset', { tz: z }) });
   assert.deepEqual(checkZone('Mars/Olympus'), { ok: false, error: t('api.error.hours.tz-unknown', { tz: 'Mars/Olympus' }) });
 });
 
