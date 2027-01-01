@@ -7,15 +7,17 @@ export async function ensurePgcrypto(pool) {
   // A client is used as it is; a pool lends one.
   const lent = 'totalCount' in pool;
   const client = lent ? await /** @type {import('pg').Pool} */ (pool).connect() : /** @type {any} */ (pool);
+  /** @type {unknown} */
+  let broken = null;
   try {
     await client.query('BEGIN');
     await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [LOCK_KEY]);
     await client.query('CREATE EXTENSION IF NOT EXISTS pgcrypto SCHEMA public');
     await client.query('COMMIT');
   } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined); // the connection itself failed
+    await client.query('ROLLBACK').catch((e) => { broken = e; }); // the connection itself failed, and is never reused
     throw err;
   } finally {
-    if (lent) client.release();
+    if (lent) client.release(/** @type {any} */ (broken ?? undefined));
   }
 }
