@@ -27,3 +27,16 @@ test('an order whose only link was cut away is not delivered alone', () => {
     assert.ok(!r.answer.includes('order online now') || r.answer.includes(`](${BOOK})`), r.answer.slice(-80));
   }), { numRuns: 20 });
 });
+
+test('the trace counts a sentence the check after a cut takes out', () => {
+  const head = 'You can order online now. ';
+  const tail = 'You can book a table.';
+  const room = ANSWER_TEXT_MAX - 5 - head.length - tail.length;
+  const sentence = 'Our loaves are baked fresh every morning. ';
+  let filler = sentence.repeat(Math.floor(room / sentence.length));
+  filler += 'a'.repeat(Math.max(0, room - filler.length - 2)) + '. ';
+  const r = deliverAnswer(head + filler.slice(0, room) + tail, base);
+  assert.ok(!r.answer.includes('order online now'), 'the order that lost its link was delivered');
+  assert.equal(r.trace.voice_dropped, 1);
+  assert.equal(r.trace.voice_linked, 1);
+});

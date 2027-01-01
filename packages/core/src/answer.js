@@ -72,10 +72,12 @@ export function deliverAnswer(text, c) {
   const grounds = groundsIndex(c.grounds);
   const contacts = checkContacts(voice.text, grounds);
   const truncated = over || Boolean(c.truncated) || TRUNCATION_REASONS.includes(String(c.reason ?? ''));
+  /** Every rewrite of the answer, in the first check and in every check after a cut. */
+  const linksRewritten = links.rewritten, numbersRewritten = contacts.rewritten;
   /** @type {Record<string, any>} */
   const trace = {
-    links_rewritten: links.rewritten, links_dropped: links.dropped,
-    numbers_rewritten: contacts.rewritten, numbers_unverified: contacts.unverifiedNumbers.length,
+    links_rewritten: linksRewritten, links_dropped: links.dropped,
+    numbers_rewritten: numbersRewritten, numbers_unverified: contacts.unverifiedNumbers.length,
     emails_unverified: contacts.unverifiedEmails.length, voice_dropped: voice.dropped, voice_trimmed: voice.trimmed, voice_linked: voice.linked,
     contact_unverified: false, blank_answer: false,
     cited: null, cite_rejected: null, truncated,
@@ -99,7 +101,18 @@ export function deliverAnswer(text, c) {
   // took); a repair that lengthens it past the limit is cut again, shorter.
   for (let round = 0, target = limit; answer.length > limit; round++) {
     if (round === CUT_ROUNDS_MAX) return refuse('blank_answer');
-    const again = checkContacts(checkVoice(checkLinks(cutWhole(answer, target), allowed, repairs).text, offered).text, grounds);
+    const l = checkLinks(cutWhole(answer, target), allowed, repairs);
+    const v = checkVoice(l.text, offered);
+    const again = checkContacts(v.text, grounds);
+    // The trace counts every rewrite and every sentence taken out, in the first check and in every check after a cut.
+    linksRewritten.push(...l.rewritten);
+    trace.links_dropped += l.dropped;
+    trace.voice_dropped += v.dropped;
+    trace.voice_trimmed += v.trimmed;
+    trace.voice_linked += v.linked;
+    numbersRewritten.push(...again.rewritten);
+    trace.numbers_unverified += again.unverifiedNumbers.length;
+    trace.emails_unverified += again.unverifiedEmails.length;
     if (again.unverifiedNumbers.length || again.unverifiedEmails.length) return refuse('contact_unverified');
     const next = again.text.trim();
     if (!next) return refuse('blank_answer');

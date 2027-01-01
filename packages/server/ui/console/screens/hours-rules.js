@@ -75,3 +75,14 @@ export function draftWindows(h) {
     return [...others, { day, start: d.start, end: d.end }];
   });
 }
+
+/**
+ * The schedule a save of the closed message sends: the draft when it may be
+ * saved, else the site's stored schedule. A draft the server would refuse never
+ * takes the message down with it.
+ * @param {any} h @param {any} record @param {(key:string, params?:object) => string} t
+ */
+export function scheduleForMessage(h, record, t) {
+  if (h && !invalid(h, t)) return h;
+  return record ? draftFrom(record) : null;
+}

@@ -3,6 +3,7 @@
 // picture (stored as base64 PNG, never listed; served 503 when off).
 // Every write goes through siteRoute.
 import { t } from '../../../core/src/strings.js';
+import { STORED_FILE_HEADERS } from '../../../core/src/headers.js';
 import { sanitiseHours, isOpenNow } from '../../../core/src/hours.js';
 import { isPng } from '../util/sniff.js';
 import { siteRoute } from '../sites/site-route.js';
@@ -135,8 +136,7 @@ export function routes(ctx) {
         const bytes = Buffer.from(site.bubble_image, 'base64');
         if (!isPng(bytes)) return reply.code(404).send(none);
         reply.header('Content-Type', 'image/png');
-        reply.header('X-Content-Type-Options', 'nosniff');
-        reply.header('Content-Security-Policy', "default-src 'none'; sandbox");
+        reply.headers(STORED_FILE_HEADERS);
         reply.header('Cache-Control', 'public, max-age=300');
         return reply.code(200).send(bytes);
       },

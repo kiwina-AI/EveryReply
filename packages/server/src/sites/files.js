@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { ensurePrivateDir } from '../util/private-dir.js';
 import { join } from 'node:path';
 import { isId, newId } from '../../../core/src/ids.js';
+import { STORED_FILE_HEADERS } from '../../../core/src/headers.js';
 export { storedFilename } from '../../../core/src/answer-upload.js';
 import { writeAtomic } from '../util/atomic-write.js';
 
@@ -58,8 +59,7 @@ export function serveAttachment(reply, bytes, a, cacheControl, sniff) {
   const type = sniff(bytes);
   const inline = Boolean(type?.inline);
   reply.header('Content-Type', inline ? type.mime : 'application/octet-stream');
-  reply.header('X-Content-Type-Options', 'nosniff');
-  reply.header('Content-Security-Policy', "default-src 'none'; sandbox");
+  reply.headers(STORED_FILE_HEADERS);
   reply.header('Cache-Control', cacheControl);
   reply.header('Content-Disposition', contentDisposition(inline ? 'inline' : 'attachment', a?.name));
   return reply.code(200).send(bytes);

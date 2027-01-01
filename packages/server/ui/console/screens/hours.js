@@ -8,7 +8,7 @@ import { forSite } from '../lib/site.js';
 import { autosave, seed, isSeeded, savedClass } from '../lib/autosave.js';
 import { patchSite } from '../lib/sites.js';
 import { DAYS, TIMES, dayOrder, weekInfo, zones, nowIn } from './hours-time.js';
-import { draftFrom, draftWindows, invalid, keptOvernight, overnightNotice, withTime } from './hours-rules.js';
+import { draftFrom, draftWindows, invalid, keptOvernight, overnightNotice, scheduleForMessage, withTime } from './hours-rules.js';
 // A day can start at any half hour that leaves a later one to end at.
 const STARTS = TIMES.slice(0, -1);
 
@@ -73,6 +73,7 @@ const saveMessage = autosave(SCREEN, 'message', (scope, value) => queued(async (
   const record = (state.sites || []).find((x) => x.id === scope.site);
   let h = drafts.get(scope.site) ?? (record ? draftFrom(record) : null);
   scope.paint((s) => { h = slot(s, SCREEN).hours ?? h; });
+  h = scheduleForMessage(h, record, t);
   if (!h) return value;
   const r = await scope.api('/hours', { method: 'POST', body: body(h, value) });
   patchSite(scope, { hours: r.hours });

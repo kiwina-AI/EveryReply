@@ -2,6 +2,7 @@
 // (404 if the site went meanwhile), listed without chunks or bytes,
 // the original served with the type sniffed from its bytes.
 import { t } from '../../../core/src/strings.js';
+import { DOCUMENT_FILE_HEADERS } from '../../../core/src/headers.js';
 import { isId } from '../../../core/src/ids.js';
 import { sniffType, textCharset } from '../util/sniff.js';
 import { parseMultipart, multipartLimit, limitMb } from '../http/multipart.js';
@@ -69,8 +70,7 @@ export function routes(ctx) {
         const download = req.query?.download === '1';
         reply.header('Content-Type', !type ? 'application/octet-stream' : type.mime === 'text/plain' ? `text/plain; charset=${textCharset(bytes)}` : type.mime);
         reply.header('Content-Disposition', contentDisposition(type && !download ? 'inline' : 'attachment', doc.name));
-        reply.header('Content-Security-Policy', "sandbox; default-src 'none'");
-        reply.header('X-Content-Type-Options', 'nosniff');
+        reply.headers(DOCUMENT_FILE_HEADERS);
         return reply.code(200).send(bytes);
       },
     },

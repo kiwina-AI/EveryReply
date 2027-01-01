@@ -10,6 +10,18 @@ const NOSNIFF = 'nosniff';
 const HSTS = 'max-age=31536000';
 const PERMISSIONS = 'camera=(), microphone=(), geolocation=(), payment=()';
 
+/** The headers of a stored file served back (a document, an attachment, a bubble image): never run, never sniffed. */
+export const STORED_FILE_HEADERS = Object.freeze({
+  'X-Content-Type-Options': NOSNIFF,
+  'Content-Security-Policy': "default-src 'none'; sandbox",
+});
+
+/** The headers of an uploaded document's original, in the contract's own directive order. */
+export const DOCUMENT_FILE_HEADERS = Object.freeze({
+  'Content-Security-Policy': "sandbox; default-src 'none'",
+  'X-Content-Type-Options': NOSNIFF,
+});
+
 /** @param {string|undefined} hash base64 sha256 of the page's one inline script */
 function scriptSource(hash) {
   if (typeof hash !== 'string' || !/^[A-Za-z0-9+/]{43}=$/.test(hash)) {

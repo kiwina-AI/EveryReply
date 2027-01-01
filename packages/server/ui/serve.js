@@ -6,6 +6,7 @@ import { readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { dirname, extname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { t } from '../../core/src/strings.js';
+import { headersFor } from '../../core/src/headers.js';
 
 const UI = dirname(fileURLToPath(import.meta.url));
 const CORE = join(UI, '..', '..', 'core');
@@ -42,16 +43,7 @@ export function consoleDocument({ https = false } = {}) {
     `<link rel="icon" href="${STATIC_PREFIX}/ui/assets/brand/kiwina-mark-44.png">` +
     '<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1">' +
     links + `<script type="module">${BOOT}</script></head><body></body></html>`;
-  const headers = {
-    'Content-Type': 'text/html; charset=utf-8',
-    'Content-Security-Policy': CONSOLE_CSP,
-    'X-Frame-Options': 'DENY',
-    'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
-    'Referrer-Policy': 'no-referrer',
-    'Cache-Control': 'no-store',
-    ...(https ? { 'Strict-Transport-Security': 'max-age=31536000' } : {}),
-  };
-  return { body, headers };
+  return { body, headers: headersFor('console', { https, scriptHash: HASH }) };
 }
 
 const TYPES = { '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json',
@@ -103,9 +95,7 @@ const BOOT = "document.documentElement.classList.toggle('stillness',matchMedia('
   `import('${STATIC_PREFIX}/ui/console/main.js');`;
 const HASH = createHash('sha256').update(BOOT, 'utf8').digest('base64');
 
-export const CONSOLE_CSP = "default-src 'self'; script-src 'self' 'sha256-" + HASH +
-  "' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; " +
-  "frame-src 'self' https://challenges.cloudflare.com; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
+export const CONSOLE_CSP = headersFor('console', { scriptHash: HASH })['Content-Security-Policy'];
 
 /**
  * Maps a request path to a file the console needs, or null. A path under
