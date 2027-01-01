@@ -2,7 +2,7 @@
 // source as the holder of the fact is taken out, or loses only its lead-in when a whole clause
 // follows. An order to act online in an answer with no link becomes the link the model was shown
 // for that action, or is taken out when there is none. No word is ever added or reworded.
-import { encodeAddress } from './answer-tokens.js';
+import { encodeAddress, tokenize } from './answer-tokens.js';
 
 const HOLDER = String.raw`(?:the|our|this|that|their)\s+(?:web\s?)?(?:page|site|website|source|content)s?`;
 const TELLS = String.raw`(?:mentions?|says?|states?|lists?|shows?|notes?|indicates?|describes?|explains?|reads?)`;
@@ -21,13 +21,23 @@ const NAMES_HOLDER = [
 /** An order to act somewhere: the place it happens is a link, or the order cannot be followed. */
 const ACTS = /\b(?:(?:order|book|apply|register|sign\s+up|reserve|subscribe|enrol|enroll)\s+(?:online|now|here|today)|book\s+(?:a|an|your)\s+\w+|reserve\s+(?:a|an|your)\s+\w+|request\s+a\s+consultation)\b/i;
 /** A link as the renderer reads one (answer-tokens.js): no space inside its parentheses. */
-const LINK = /\[[^\]]+\]\(https?:\/\/[^)\s]+\)/i;
 const ACTS_ALL = new RegExp(ACTS.source, 'gi');
-const LINKS_ALL = new RegExp(LINK.source, 'gi');
+const WEB = /^https?:\/\//i;
+
+/** The links of a text as the renderer reads them, parentheses in an address included. @param {string} s */
+function webLinks(s) {
+  return tokenize(s).filter((t) => (t.kind === 'link' || t.kind === 'linkedImage') && WEB.test(t.target));
+}
+
+/** Every web address a text gives, as a link, a linked image, an image or bare. @param {string} s */
+function webAddresses(s) {
+  return tokenize(s).flatMap((t) => t.kind === 'link' ? [t.target] : t.kind === 'bare' ? [t.url]
+    : t.kind === 'image' ? [t.src] : t.kind === 'linkedImage' ? [t.target, t.src] : []).filter((u) => WEB.test(u));
+}
 
 /** Every order to act in a sentence that is not inside a link, in order. @param {string} body */
 function actsOutsideLinks(body) {
-  const spans = [...body.matchAll(LINKS_ALL)].map((m) => [m.index, m.index + m[0].length]);
+  const spans = webLinks(body).map((t) => [t.start, t.end]);
   return [...body.matchAll(ACTS_ALL)].filter((m) => !spans.some(([a, b]) => m.index < b && m.index + m[0].length > a));
 }
 
@@ -86,10 +96,10 @@ export function checkVoice(text, offered = []) {
   });
   const left = kept.map((k) => (k.body === null ? '' : k.lead + k.body)).join('');
   /** The addresses the answer left gives, written in any form, for whether a link is already given. */
-  const given = new Set([...left.matchAll(/https?:\/\/[^\s<>()[\]]+/gi)].map((m) => sameUrl(m[0])));
+  const given = new Set(webAddresses(left).map((u) => sameUrl(u)));
   // Whether the finished answer links anywhere is known before any sentence is judged: an order
   // that becomes a link later in the answer counts for an earlier sentence too.
-  let linked = LINK.test(left) || kept.some((k) => k.body !== null
+  let linked = webLinks(left).length > 0 || kept.some((k) => k.body !== null
     && actsOutsideLinks(k.body).some((act) => { const to = linkFor(act[0], offered); return to && !given.has(sameUrl(to.url)); }));
   const out = kept.map(({ s, lead, body: b }) => {
     // A sentence taken out leaves its line breaks: a paragraph it closed stays apart from the next.

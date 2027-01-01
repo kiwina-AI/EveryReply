@@ -90,3 +90,12 @@ test('property: splitting a model reply into sentences takes time in proportion 
     assert.equal(sentences(text).join(''), text);
   }), { numRuns: 60 });
 });
+
+test('an address with parentheses is read as the renderer reads it: its link is not given twice', () => {
+  const url = 'https://book.example.com/t_(evening)';
+  const offered = [{ label: 'Book a table', url }];
+  for (const given of [`[Tables](${url})`, `[Book a table](${url})`]) {
+    const out = checkVoice(`${given}. Book a table today.`, offered).text;
+    assert.equal(out, `${given}. Book a table today.`, given);
+  }
+});

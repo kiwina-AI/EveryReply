@@ -29,10 +29,25 @@ export function countReadable(entries, excludes) {
 /**
  * @param {{ctx:any, reader:() => any, siteLocks:any, store:any, config:any, log:any}} d
  */
+/**
+ * A set that counts: a key added twice stays in until it is deleted twice.
+ * @returns {{add:(k:string) => void, delete:(k:string) => void, has:(k:string) => boolean}}
+ */
+export function countedMarks() {
+  /** @type {Map<string, number>} */
+  const n = new Map();
+  return {
+    add: (k) => { n.set(k, (n.get(k) ?? 0) + 1); },
+    delete: (k) => { const left = (n.get(k) ?? 0) - 1; if (left > 0) n.set(k, left); else n.delete(k); },
+    has: (k) => n.has(k),
+  };
+}
+
 export function createLearner(d) {
   const { store, config } = d;
   /** Sites whose titles are being fetched in the background. */
-  const enriching = new Set();
+  /** Enrichments running per site: two at once for one site keep it enriching until the last ends. */
+  const enriching = countedMarks();
   /** Background work, for tests and shutdown. */
   const pending = new Set();
   const inlineMax = () => config.ENRICH_INLINE_MAX;

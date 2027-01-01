@@ -8,7 +8,7 @@ import { addressSpans } from './answer-linkcheck.js';
 // A colon next to the run only marks a time or a port when a digit sits on its other side:
 // "Phone:020-7946-0123" is a number, "12:30" and "host:8080" are not.
 // A number broken over lines after a dash (020-, then 7946-, then 0123) reads as one number and is one run.
-const PHONE = /(?<!\d)(?<!\d:)\+?\d(?:[\d ().\-\u2010-\u2015]|(?<=[\-\u2010-\u2015] ?)\r?\n){4,17}\d(?!\d)(?!:\d)/g;
+const PHONE = /(?<!\d)(?<!\d:)\+?\d(?:[\d ().\-\u2010-\u2015]|(?<=[\-\u2010-\u2015] ?)(?:\r?\n|[\r\x85\u2028\u2029])){4,17}\d(?!\d)(?!:\d)/g;
 const DATE = [/^\d{4}([-./])\d{1,2}\1\d{1,2}$/, /^\d{1,2}([-./])\d{1,2}\1\d{4}$/];
 // An address is read in any script: a letter of another script than the one beside the at sign
 // ends it (a Hebrew prefix letter written against hello@bakery.example leaves hello@bakery.example),

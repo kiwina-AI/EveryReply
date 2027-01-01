@@ -3,6 +3,7 @@
 // deliverAnswer. The model is built lazily and only when needed: a
 // curated answer and an empty catalogue never reach it.
 import { t } from './strings.js';
+import { LlmError } from './llm-error.js';
 import { matchCurated } from './answer-match.js';
 import { visibleCatalogue } from './excludes.js';
 import { slugOf } from './scope.js';
@@ -161,9 +162,14 @@ export async function answerQuestion(input, deps) {
   if (unread()) return { ...fixed('unreadable', 'site_unreachable'), modelBuilt: true };
   let d = await answer(pages);
   if (!d.found && !pickedAgain && picked.length > 0 && rest.length > 0) {
-    const before = await pickAgain();
-    // The pages newly read come first, where the context budget cannot crowd them out.
-    if (before !== null) d = await answer([...pages.slice(before), ...pages.slice(0, before)]);
+    // The second look only adds to the first answer: a provider failing it leaves the first answer standing.
+    try {
+      const before = await pickAgain();
+      // The pages newly read come first, where the context budget cannot crowd them out.
+      if (before !== null) d = await answer([...pages.slice(before), ...pages.slice(0, before)]);
+    } catch (err) {
+      if (!(err instanceof LlmError)) throw err;
+    }
   }
   Object.assign(trace, d.trace);
   return { answer: d.answer, sources: d.sources, found: d.found, code: null, trace, curated: null, modelBuilt: true };

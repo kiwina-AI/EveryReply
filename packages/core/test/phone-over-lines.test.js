@@ -3,10 +3,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkContacts, groundsIndex } from '../src/answer-contacts.js';
 
-test('a number written over lines is checked against the grounds like any other', () => {
-  const answer = 'Call 020-\n7946-\n0123 to book.';
-  assert.equal(checkContacts(answer, groundsIndex('')).unverifiedNumbers.length, 1);
-  assert.equal(checkContacts(answer, groundsIndex('Telephone 020 7946 0123')).unverifiedNumbers.length, 0);
+test('a number written over lines is checked against the grounds like any other, whatever ends the line', () => {
+  for (const br of ['\n', '\r\n', '\r', '\u0085', '\u2028', '\u2029']) {
+    const answer = `Call 020-${br}7946-${br}0123 to book.`;
+    assert.deepEqual(checkContacts(answer, groundsIndex('')).unverifiedNumbers.length, 1, JSON.stringify(br));
+    assert.deepEqual(checkContacts(answer, groundsIndex('Telephone 020 7946 0123')).unverifiedNumbers, [], JSON.stringify(br));
+  }
 });
 
 test('years and list numbers on their own lines are never joined into a number', () => {

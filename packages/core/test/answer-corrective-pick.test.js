@@ -87,3 +87,24 @@ test('a first pick whose pages cannot be read leads to one more pick over the pa
   assert.equal(n.code, 'site_unreachable');
   assert.equal(none.calls.filter((c) => c.kind === 'answer').length, 0);
 });
+
+test('a provider failing the second pick or the second answer leaves the first answer standing', async () => {
+  const { LlmError } = await import('../src/llm-error.js');
+  for (const failOn of ['pick', 'answer']) {
+    const m = scripted(
+      [() => [HOME], (req) => offered(req).filter((u) => u === MENU)],
+      [() => ({ found: false, source: '', answer: 'We do not have that detail.' })],
+    );
+    const inner = m.complete;
+    let seen = { pick: 0, answer: 0 };
+    m.complete = async (req) => {
+      seen[req.kind]++;
+      if (req.kind === failOn && seen[req.kind] === 2) throw new LlmError('provider down', { code: 'unavailable' });
+      return inner(req);
+    };
+    const r = await answerQuestion(input(), { model: () => m, readPage: readFixture });
+    assert.equal(r.found, false, failOn);
+    assert.equal(r.code, null, failOn);
+    assert.ok(r.answer.length > 0, failOn);
+  }
+});
