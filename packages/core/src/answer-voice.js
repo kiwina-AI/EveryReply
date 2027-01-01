@@ -48,7 +48,8 @@ function actsOutsideLinks(body) {
  * @param {string} text
  */
 export function sentences(text) {
-  return text.match(/(?:[^\n.!?]|[.!?]+(?![.!?\s]|$))*(?:[.!?]+(?=\s|$)|\n|$)[^\S\n]*\n*/g)?.filter((s) => s !== '') ?? [];
+  // A stop followed by closing quotes or brackets ends the sentence as well ("closing is at 6." The ...).
+  return text.match(/(?:[^\n.!?]|[.!?]+(?![.!?]|["'\u2019\u201d\u00bb)\]]*(?:\s|$)))*(?:[.!?]+["'\u2019\u201d\u00bb)\]]*(?=\s|$)|\n|$)[^\S\n]*\n*/g)?.filter((s) => s !== '') ?? [];
 }
 
 // The sentence's new first word gets a capital, unless the word already has one of its own:

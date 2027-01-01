@@ -99,3 +99,16 @@ test('an address with parentheses is read as the renderer reads it: its link is 
     assert.equal(out, `${given}. Book a table today.`, given);
   }
 });
+
+test('a sentence ending in a closing quote or bracket is a sentence of its own', async () => {
+  const { sentences } = await import('../src/answer-voice.js');
+  for (const close of ['"', '\u201d', '\u2019', "'", ')', ']', '\u00bb', '")']) {
+    const a = `He said closing is at 6.${close}`;
+    const parts = sentences(`${a} The page lists Sunday hours.`);
+    assert.equal(parts.length, 2, JSON.stringify(parts));
+    assert.equal(parts.join(''), `${a} The page lists Sunday hours.`);
+  }
+  const kept = checkVoice('He said "closing is at 6." The page lists Sunday hours.').text;
+  assert.ok(kept.includes('closing is at 6.'), kept);
+  assert.deepEqual(sentences('It costs 3.50 (about "4.").'), ['It costs 3.50 (about "4.").']);
+});
