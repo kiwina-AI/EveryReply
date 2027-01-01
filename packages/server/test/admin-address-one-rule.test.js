@@ -18,3 +18,12 @@ test('an address the provider marks unverified is not the administrator\'s addre
   assert.equal(identityOf({ sub: 's', email: 'owner@bakery.example', email_verified: true }).email, 'owner@bakery.example');
   assert.equal(identityOf({ sub: 's', email: 'owner@bakery.example' }).email, 'owner@bakery.example', 'a provider that sends no verification claim');
 });
+
+test('property: an address holding a control or format character is no address', () => {
+  const bad = fc.constantFrom('\u0000', '\u0007', '\u001b', '\u007f', '\u0085', '\u009b', '\u200b', '\u200e', '\u202e', '\u2066', '\ufeff');
+  fc.assert(fc.property(bad, fc.nat(1), (c, side) => {
+    const v = side ? `own${c}er@bakery.example` : `owner@bak${c}ery.example`;
+    assert.equal(normaliseEmail(v), null, JSON.stringify(v));
+  }));
+  assert.equal(normaliseEmail('owner@bakery.example'), 'owner@bakery.example');
+});

@@ -17,8 +17,8 @@ export function checkPassword(pw) {
   return { error: t('api.error.password.too-weak', { missing: list }), code: 'password_too_weak', rules: t('api.password.rules') };
 }
 
-// Exactly one at-sign, a non-whitespace character on each side, no whitespace anywhere.
+// Exactly one at-sign, a character on each side, and no whitespace, control or format character anywhere.
 export function normaliseEmail(v) {
   const e = typeof v === 'string' ? v.trim().toLowerCase() : '';
-  return /^[^\s@]+@[^\s@]+$/.test(e) && e.length <= 254 ? e : null;
+  return /^[^\s@\p{Cc}\p{Cf}]+@[^\s@\p{Cc}\p{Cf}]+$/u.test(e) && e.length <= 254 ? e : null;
 }
